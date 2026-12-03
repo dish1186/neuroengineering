@@ -1,0 +1,870 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estim for Nerve Injury</title><meta name="description" content="Electrical stimulation for nerve injury: brain, nerve and muscle, with the team tiling tree and hydrogel stimulator evidence.">
+<link rel="icon" href="../assets/img/motif.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>window.DASH_SOURCES={"human": "data/human.json", "core": "data/core.json", "ag": "data/ag.json", "coretypes": "data/coretypes.json", "totals": "data/totals.json", "tree": "data/tree.json", "hydkey": "data/hydkey.json", "hydall": "data/hydall.json", "hydagg": "data/hydagg.json", "treecounts": "data/treecounts.json", "treedur": "data/treedur.json"};window.DASH_PARAMS={"grp": "", "des": "Human"};</script>
+<script src="../assets/dash.js"></script>
+</head><body>
+<nav class="site-nav" aria-label="Site"><a class="brand" href="../">Nerve Regrowth Explorers</a><a href="../pni-trends/">PNI case trends</a><a href="../pni-estim/" aria-current="page">Electrical stimulation</a></nav>
+<div id="dash-root">
+<style>
+.tl-ladder{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;min-height:140px}
+.tl-col{background:var(--nr-alt);border-radius:8px;padding:8px;display:flex;flex-direction:column;gap:6px}
+.tl-col h4{margin:0 0 4px;font-size:12px;font-weight:700;color:var(--nr-head);text-transform:uppercase;letter-spacing:.05em}
+.tl-col h4 span{display:block;font-weight:400;text-transform:none;letter-spacing:0;color:var(--nr-muted)}
+.tl-chip{font:inherit;font-family:var(--nr-font);font-size:12px;line-height:1.25;text-align:left;cursor:pointer;background:var(--nr-card);color:var(--nr-ink);border:1.5px solid var(--nr-border);border-radius:8px;padding:6px 8px}
+.tl-chip.clinic{box-shadow:0 0 0 2px #3d8b7a inset}
+.tl-chip.focus{border-color:var(--nr-rasp)}
+.tl-dur{position:relative;min-height:200px}
+.tl-dur svg{display:block;width:100%;height:auto;overflow:visible}
+.tl-dur text{font-family:var(--nr-font);font-size:12px;fill:var(--nr-ink)}
+.tl-dur .tick text{fill:var(--nr-muted);font-size:11px}
+.tl-dur .lab{font-weight:700;fill:var(--nr-head)}
+.tl-dur .ev{fill:var(--nr-muted);font-size:11px}
+@media (max-width:560px){.tl-ladder{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;1,400&display=swap');
+.pe-wrap{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1100px}
+.pe-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-sm)}
+.pe-lede{color:var(--color-fg-muted);font-size:var(--cds-font-size-body);margin:0 0 var(--cds-gap-lg);max-width:70ch;line-height:1.5}
+.pe-tabs{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);border-bottom:1px solid var(--color-border-line);margin-bottom:var(--cds-gap-lg)}
+.pe-tab{background:none;border:0;border-bottom:2px solid transparent;padding:var(--cds-pad-sm) var(--cds-pad-md);font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg-muted);cursor:pointer}
+.pe-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.pe-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.pe-sec h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.pe-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-body);margin:0 0 var(--cds-gap-md);max-width:75ch;line-height:1.5}
+.pe-caveat{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);border-left:3px solid var(--color-warn);padding:var(--cds-pad-xs) var(--cds-pad-sm);margin:0 0 var(--cds-gap-md)}
+.pe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.pe-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.pe-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.pe-stat .pe-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;display:block;min-height:1.2em}
+.pe-stat .pe-lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pe-bars{min-height:120px}
+.pe-bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;align-items:center;gap:var(--cds-gap-sm);margin:6px 0;font-size:var(--cds-font-size-caption)}
+.pe-bar-l{color:var(--color-fg-muted);overflow-wrap:anywhere}
+.pe-bar-t{height:14px;background:transparent;position:relative}
+.pe-bar-f{height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.pe-bar-v{font-variant-numeric:tabular-nums;color:var(--color-fg);min-width:3.5em;text-align:right}
+.pe-key{display:flex;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-sm)}
+.pe-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pe-group{margin-bottom:var(--cds-gap-md)}
+.pe-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg);min-height:200px}
+.pe-trend h3{margin-bottom:var(--cds-gap-sm)}
+.pe-trend p{margin:0 0 var(--cds-gap-sm);line-height:1.5;font-size:var(--cds-font-size-body)}
+.pe-pill{display:inline-block;font-size:var(--cds-font-size-caption);padding:2px 8px;border-radius:999px;border:1px solid var(--color-border-line);margin-bottom:var(--cds-gap-sm)}
+.pe-pill.strong{border-color:var(--color-ok);color:var(--color-ok)}
+.pe-pill.moderate{border-color:var(--color-warn);color:var(--color-warn)}
+.pe-pill.weak{border-color:var(--color-bad);color:var(--color-bad)}
+.pe-trend details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pe-trend details summary{cursor:pointer;color:var(--color-fg)}
+.pe-trend details p{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pe-raw{margin:0 0 var(--cds-gap-lg)}
+.pe-raw>summary{cursor:pointer;font-size:var(--cds-font-size-body);color:var(--color-fg);padding:var(--cds-pad-sm) 0}
+.pe-tablewrap{overflow:auto;max-height:480px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.pe-table{border-collapse:collapse;font-size:var(--cds-font-size-caption);width:100%}
+.pe-table th,.pe-table td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid var(--color-border-line)}
+.pe-table th{position:sticky;top:0;background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
+.pe-table td{min-width:80px}
+.pe-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin-bottom:var(--cds-gap-md)}
+.pe-filters label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pe-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg);min-height:120px}
+.pe-person dl{margin:0;font-size:var(--cds-font-size-caption)}
+.pe-person dt{color:var(--color-fg-muted);margin-top:6px}
+.pe-person dd{margin:0}
+.pe-err{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pe-link{color:var(--color-fg)}
+@media print{.pe-sec{display:block !important}.pe-tabs{display:none}.pe-tablewrap{max-height:none}}
+/* Nerve Regrowth design system */
+.pe-wrap{--nr-navy:#2a3990;--nr-head:#2a3990;--nr-rasp:#d23369;--nr-ink:#434343;--nr-alt:#f9fafc;--nr-card:#ffffff;--nr-border:#e2e8f0;--nr-muted:#737373;--nr-font:Roboto,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pe-wrap{--nr-head:#8a9bf0;--nr-rasp:#f06292;--nr-ink:#eef0f8;--nr-alt:#0f1330;--nr-card:#181d42;--nr-border:#2c3366;--nr-muted:#a7b0cf}}
+:root[data-theme="dark"] .pe-wrap{--nr-head:#8a9bf0;--nr-rasp:#f06292;--nr-ink:#eef0f8;--nr-alt:#0f1330;--nr-card:#181d42;--nr-border:#2c3366;--nr-muted:#a7b0cf}
+.pe-wrap{font-family:var(--nr-font);color:var(--nr-ink);background:var(--nr-alt);border-radius:20px;overflow:hidden;padding:0 0 40px;position:relative}
+.pe-hero{position:relative;background:var(--nr-navy);overflow:hidden;padding:48px 40px 40px;margin-bottom:24px}
+.pe-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;pointer-events:none}
+.pe-hero>*{position:relative}
+.pe-wrap .pe-title{font-family:var(--nr-font);font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1.15;color:#fff;margin:0 0 16px;max-width:22ch}
+.pe-wrap .pe-lede{color:#fff;opacity:.92;font-size:17px;line-height:1.45;max-width:68ch;margin:0}
+.pe-wrap .pe-tabs,.pe-wrap .pe-sec{margin-left:40px;margin-right:40px}
+.pe-wrap .pe-tabs{border-bottom:1px solid var(--nr-border)}
+.pe-wrap .pe-tab{font-family:var(--nr-font);color:var(--nr-muted);font-size:15px}
+.pe-wrap .pe-tab[aria-selected="true"]{color:var(--nr-head);border-bottom-color:var(--nr-rasp);font-weight:700}
+.pe-wrap .pe-sec h2{font-family:var(--nr-font);font-weight:400;font-size:32px;line-height:1.15;color:var(--nr-head);margin:8px 0 10px}
+.pe-wrap .pe-sec h3{font-family:var(--nr-font);font-weight:700;color:var(--nr-head);font-size:15px;line-height:1.3}
+.pe-wrap .pe-sec>h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:24px 0 10px}
+.pe-wrap .pe-note{color:var(--nr-ink)}
+.pe-wrap #papers-takeaway,.pe-wrap .pe-takeaway{color:var(--nr-rasp);font-size:18px;line-height:1.4}
+.pe-wrap .pe-card{background:var(--nr-card);border:1.1px solid var(--nr-border);border-radius:10px;box-shadow:none}
+.pe-wrap .pe-stat .pe-big{font-family:var(--nr-font);font-weight:400;color:var(--nr-head);font-size:36px}
+.pe-wrap .pe-trend h3::before{content:"\25CF  ";color:var(--nr-rasp)}
+.pe-wrap .pe-trend details summary{color:var(--nr-head)}
+.pe-wrap .pe-raw>summary{color:var(--nr-head)}
+.pe-wrap .pe-tablewrap{background:var(--nr-card);border-color:var(--nr-border);border-radius:10px}
+.pe-wrap .pe-table th{background:var(--nr-card);color:var(--nr-head)}
+.pe-wrap .pe-table td{color:var(--nr-ink)}
+.pe-wrap .pe-link{color:var(--nr-head)}
+.pe-foot{position:absolute;left:0;right:0;bottom:0;height:26px;background:var(--nr-navy)}
+.pe-motif{position:absolute;right:0;bottom:26px;width:156px;height:auto;pointer-events:none}
+@media (max-width:640px){.pe-hero{padding:32px 16px 28px}.pe-wrap .pe-tabs,.pe-wrap .pe-sec{margin-left:16px;margin-right:16px}.pe-motif{width:96px}}
+@media print{.pe-wrap{background:#fff}}
+</style>
+<style>
+.va{max-width:820px;margin:0 auto}
+.va .pe-hero{border-radius:0}
+.va-num{display:block;font-size:clamp(56px,9vw,88px);line-height:1;color:#fff;font-weight:400;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.va-num.dash-skeleton{min-height:88px;min-width:3ch}
+.va-sec{margin:0 40px 40px}
+.va-sec h2{font-family:var(--nr-font);font-weight:400;font-size:clamp(22px,3vw,28px);line-height:1.2;color:var(--nr-head);margin:0 0 8px}
+.va-sec .pe-note{margin-bottom:14px}
+.va-cite{font-family:Arial,"Helvetica Neue",sans-serif;font-size:13px;color:var(--nr-muted);margin:10px 0 0}
+.va-cite i{font-style:italic}
+.va-take{color:var(--nr-rasp);font-size:20px;line-height:1.4;margin:0 40px 40px;max-width:60ch}
+.va-tl{min-height:190px}
+.va-tl svg{display:block;width:100%;height:auto;overflow:visible}
+.va-tl text{font-family:var(--nr-font);font-size:13px;fill:var(--nr-ink)}
+.va-tl .tick{fill:var(--nr-muted);font-size:12px}
+.va-more{margin:0 40px 48px}
+.va-more>summary{cursor:pointer;color:var(--nr-head);font-size:16px;padding:8px 0}
+.va-more h3{margin:20px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--nr-head)}
+@media (max-width:640px){.va-sec,.va-take,.va-more{margin-left:16px;margin-right:16px}}
+</style>
+<style>.pe-wrap{--nr-band:#f7d9e3}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pe-wrap{--nr-band:#4a1f33}}:root[data-theme="dark"] .pe-wrap{--nr-band:#4a1f33}</style>
+<style>
+.db{}
+.db-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 40px 20px;padding:12px 16px;background:var(--nr-card);border:1.1px solid var(--nr-border);border-radius:10px}
+.db-bar label{font-size:13px;color:var(--nr-muted)}
+.db-bar .db-hint{font-size:13px;color:var(--nr-muted);margin-left:auto}
+.db-sec{margin:0 40px 28px}
+.db-sec>h2{font-family:var(--nr-font);font-weight:400;font-size:24px;color:var(--nr-head);margin:0 0 4px}
+.db-sec>.pe-note{margin:0 0 12px}
+.db-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.db-kpis .pe-stat{padding:14px 16px}
+.db-kpis .pe-big{font-size:32px}
+.db-kpis .pe-stat.hl .pe-big{color:var(--nr-rasp)}
+.db-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.db-charts .pe-card h3{margin-bottom:4px}
+.db-charts .pe-note{font-size:13px;margin-bottom:10px}
+.db-cite{font-family:Arial,"Helvetica Neue",sans-serif;font-size:12px;color:var(--nr-muted);margin:8px 0 0}
+.db-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.db-two h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--nr-head);margin:0 0 10px}
+.db-two .pe-trends{grid-template-columns:1fr;gap:10px}
+.db-raw .pe-raw{margin-bottom:8px}
+@media (max-width:640px){.db-bar,.db-sec{margin-left:16px;margin-right:16px}}
+</style>
+<style>
+.pe-view{display:flex;gap:4px;justify-content:flex-end;padding:12px 16px;background:var(--nr-navy)}
+.pe-view button{font:inherit;font-family:var(--nr-font);font-size:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 16px;cursor:pointer}
+.pe-view button[aria-pressed="true"]{background:#fff;color:#2a3990;border-color:#fff;font-weight:700}
+.pe-view+.pe-v>.pe-hero,.pe-v>.pe-hero{margin-top:0}
+.va-story{max-width:820px;margin:0 auto}
+@media print{.pe-view{display:none}.pe-v{display:block !important}.pe-v+.pe-v{break-before:page}}
+</style>
+<style>
+.pe-dots{position:relative;display:flex;flex-direction:column;gap:14px;min-height:150px}
+.pe-dotgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;max-width:420px}
+.pe-dot{aspect-ratio:1;border-radius:50%;background:var(--cds-chart-muted);forced-color-adjust:none;cursor:default}
+.pe-dotkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:var(--cds-font-size-caption);color:var(--nr-ink)}
+.pe-dotkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;forced-color-adjust:none}
+.pe-dottip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:4px 8px;font-size:var(--cds-font-size-caption);color:var(--color-fg);max-width:260px;opacity:0;z-index:2}
+.pe-dottip.on{opacity:1}
+@media (forced-colors: active){.pe-dot,.pe-dotkey i{background:CanvasText !important}}
+</style>
+<style>
+.pe-pie{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.pe-pie svg{width:150px;height:150px;flex:none}
+.pe-piekey{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:var(--cds-font-size-caption);flex:1;min-width:160px}
+.pe-piekey li{display:grid;grid-template-columns:12px 1fr auto 3.2em;gap:8px;align-items:center}
+.pe-piekey i{width:10px;height:10px;border-radius:50%;forced-color-adjust:none}
+.pe-piekey b{font-variant-numeric:tabular-nums;color:var(--nr-ink)}
+.pe-piekey em{font-style:normal;color:var(--nr-muted);text-align:right;font-variant-numeric:tabular-nums}
+.pe-pies{position:relative;min-height:150px}
+@media (forced-colors: active){.pe-piekey i{background:CanvasText !important}}
+</style>
+<style>
+.pe-stack{position:relative;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.pe-srow{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:10px;align-items:center}
+.pe-slab{font-size:var(--cds-font-size-caption);color:var(--nr-ink);line-height:1.25}
+.pe-strack{display:flex;align-items:center;gap:6px;min-width:0}
+.pe-sbar{display:flex;height:20px;border-radius:4px;overflow:hidden;min-width:4px}
+.pe-sseg{display:flex;align-items:center;justify-content:center;min-width:2px;forced-color-adjust:none}
+.pe-sseg b{font-size:11px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.pe-sn{font-size:11px;color:var(--nr-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pe-legend-o{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--cds-font-size-caption);margin:0 0 8px}
+.pe-legend-o i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle;forced-color-adjust:none}
+@media (forced-colors: active){.pe-sseg,.pe-legend-o i{background:CanvasText !important}}
+</style>
+<style>
+.tr-sec{margin-top:8px}
+.tr-root{margin:0 auto 14px;max-width:320px;text-align:center;padding:12px 16px;border:2px solid var(--nr-head);border-radius:14px;font-size:18px;color:var(--nr-head);letter-spacing:.04em;text-transform:uppercase;background:var(--nr-card)}
+.tr-sides{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px}
+.tr-side{border-top:3px solid var(--nr-head);padding-top:8px}
+.tr-side h3{margin:0 0 8px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--nr-head)}
+.tr-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px}
+.tr-sub{margin-top:10px;padding-left:12px;border-left:2px solid #3d8b7a}
+.tr-sublabel{display:block;font-size:12px;color:var(--nr-muted);margin-bottom:6px}
+.tr-node{font:inherit;font-family:var(--nr-font);text-align:left;cursor:pointer;background:var(--nr-card);color:var(--nr-ink);border:1.5px solid var(--nr-border);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-height:84px}
+.tr-node b{font-size:14px;line-height:1.25;color:var(--nr-head)}
+.tr-node .tr-term{font-size:12px;color:var(--nr-muted)}
+.tr-node.focus{border-color:#3d8b7a}
+.tr-node.add{border-style:dashed}
+.tr-node[aria-pressed="true"]{border-color:var(--nr-rasp);box-shadow:0 0 0 2px var(--nr-rasp) inset}
+.tr-stage{align-self:flex-start;font-size:11px;font-weight:700;padding:1px 8px;border-radius:999px;border:1.5px solid var(--nr-border);min-height:1.2em}
+.tr-stage.clin,.tr-key .k-clin{border-color:var(--nr-navy,#2a3990);color:var(--nr-head)}
+.tr-stage.trial,.tr-key .k-trial{border-color:#3d8b7a;color:#3d8b7a}
+.tr-stage.animal,.tr-key .k-animal{border-color:#bf9000;color:#bf9000}
+.tr-key{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:12px;color:var(--nr-muted);margin:12px 0}
+.tr-key i{display:inline-block;width:10px;height:10px;border-radius:50%;border:2px solid;margin-right:6px;vertical-align:middle}
+.tr-detail{margin-top:8px;min-height:160px}
+.tr-detail h3{font-size:18px !important;margin:0 0 4px}
+.tr-detail dl{display:grid;grid-template-columns:minmax(110px,160px) 1fr;gap:6px 14px;margin:10px 0 0;font-size:14px;line-height:1.4}
+.tr-detail dt{color:var(--nr-muted)}
+.tr-detail dd{margin:0}
+.tr-h{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--nr-head);margin:22px 0 10px}
+.es-card .es-why{font-size:13px;color:var(--nr-muted)}
+.es-card .es-tag{font-size:11px;color:#3d8b7a;font-weight:700}
+@media (max-width:520px){.tr-detail dl{grid-template-columns:1fr}.tr-detail dt{margin-top:6px}}
+</style>
+<style>
+.es-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;min-height:120px}
+.es-card{background:var(--nr-card);border:1.1px solid var(--nr-border);border-radius:10px;padding:14px 16px;display:flex;flex-direction:column;gap:6px}
+.es-card p{margin:0;font-size:14px;line-height:1.4;color:var(--nr-ink)}
+.es-card .es-meta{font-size:12px;color:var(--nr-muted)}
+.es-res{align-self:flex-start;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;border:1.5px solid var(--nr-border)}
+.es-res.helped{border-color:var(--nr-navy,#2a3990);color:var(--nr-head)}
+.es-res.mixed{border-color:#bf9000;color:#bf9000}
+.es-res.nob{border-color:var(--nr-rasp);color:var(--nr-rasp)}
+.es-flow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:10px;margin:0 0 18px}
+.es-step{border-top:4px solid var(--nr-head);background:var(--nr-card);border-radius:0 0 10px 10px;padding:10px 12px;font-size:13px;line-height:1.35}
+.es-step b{display:block;font-size:15px;color:var(--nr-head);margin-bottom:2px}
+.es-step.up{border-top-color:var(--nr-rasp)}
+.es-big{font-size:clamp(40px,6vw,56px);line-height:1;color:var(--nr-rasp);font-variant-numeric:tabular-nums;display:inline-block;min-width:2ch}
+.es-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:16px;align-items:start}
+.es-filters select{min-width:150px}
+</style>
+<div class="pe-wrap db">
+  <nav class="pe-view" aria-label="View">
+    <button type="button" data-view="story" aria-pressed="true">Story</button>
+    <button type="button" data-view="tree" aria-pressed="false">Tree</button>
+    <button type="button" data-view="explore" aria-pressed="false">Dashboard</button>
+  </nav>
+
+<div class="pe-v" id="story">
+<div class="va-story">
+  <header class="pe-hero" id="hero"><img src="../assets/img/hero.webp" alt="">
+    <h1 class="pe-title">Stimulating nerve injuries: brain, nerve and muscle</h1>
+    <span class="va-num dash-skeleton" data-draw="kHelpedOf"></span>
+    <p class="pe-lede">human trials of stimulating the injured nerve itself (PNI) found it helped recovery. Stimulating upstream in the brain is used almost only for pain, and stimulating the muscle has only worked with daily sessions kept up for about 2 years.</p>
+  </header>
+
+  <section class="va-sec" id="s-map">
+    <h2>Where stimulation can go</h2>
+    <p class="pe-note">After a nerve in the arm or leg is cut or crushed, there are 4 places to stimulate. The search looked at all 4.</p>
+    <div class="es-flow">
+      <div class="es-step up"><b>Brain</b>TMS, tDCS, or an implant on the motor cortex</div>
+      <div class="es-step up"><b>Spinal cord / roots</b>Spinal cord or DRG stimulator</div>
+      <div class="es-step"><b>The nerve</b>Wires on the nerve at surgery, needles, or magnetic pulses</div>
+      <div class="es-step"><b>The muscle</b>Pads on the skin over the muscle (NMES, FES)</div>
+    </div>
+  </section>
+
+  <section class="va-sec" id="s-up">
+    <h2>Upstream: the brain is used for pain, not for recovery</h2>
+    <p class="pe-note">Of <b data-draw="kBrain" data-source="kpi" data-field="brain_human" data-row="0" class="dash-skeleton">—</b> human papers that stimulate the brain after nerve injury or neuropathy, <b data-draw="kBrainPain" data-source="kpi" data-field="brain_pain" data-row="0" class="dash-skeleton">—</b> are about pain. Only one human study uses brain stim to help the nerve regrow, and it is a plan with no results yet.</p>
+    <div class="pe-card" id="chart-upstream">
+      <h3>What each kind of stimulation is used for in people</h3>
+      <p class="pe-note">Human studies, all 3 injury groups, where stimulation is the treatment</p>
+      <div class="pe-legend-o"><span><i style="background:var(--nr-rasp,#d23369)"></i>Pain</span><span><i style="background:#bf9000"></i>Recovery + pain</span><span><i style="background:var(--nr-navy,#2a3990)"></i>Recovery</span><span><i style="background:var(--cds-chart-muted)"></i>Other</span></div>
+      <div class="pe-stack dash-skeleton" data-draw="stackUpHuman" data-source="sitePurposeHuman"></div>
+      <p class="db-cite">PubMed 2010–2026, coded from abstracts</p>
+    </div>
+  </section>
+
+  <section class="va-sec" id="s-nerve">
+    <h2>At the nerve: one 1-hour session at surgery helps</h2>
+    <p class="pe-note">Most trials used about 1 hour of 20 Hz pulses on the nerve right after repair. The one that found no benefit used a single session through the skin.</p>
+    <div class="es-cards dash-skeleton" data-draw="cardsNerve" data-source="human"></div>
+    <p class="db-cite">Human PNI trials (RCTs), read by hand</p>
+  </section>
+
+  <section class="va-sec" id="s-muscle">
+    <h2>At the muscle: it depends on how long</h2>
+    <p class="pe-note">A trial of stimulating muscle that had lost its nerve found no benefit. But 2 years of daily home stimulation rebuilt muscle that had no nerve at all. This matters for our muscle-preservation idea.</p>
+    <div class="es-cards dash-skeleton" data-draw="cardsMuscle" data-source="human"></div>
+    <p class="db-cite">Human studies that stimulate the muscle, read by hand</p>
+  </section>
+
+  <section class="va-sec" id="s-face">
+    <h2>The facial nerve, for comparison</h2>
+    <p class="pe-note"><b data-draw="kFaceHelped" data-source="kpi" data-field="facial_rct_helped" data-row="0" class="dash-skeleton">—</b> of <b data-draw="kFaceRct" data-source="kpi" data-field="facial_rct" data-row="0" class="dash-skeleton">—</b> facial palsy trials found stimulation helped. Most are Bell's palsy, with pads on the face, often with acupuncture.</p>
+    <div class="pe-card" id="chart-face"><h3>Facial palsy trials by result</h3><div class="pe-pies dash-skeleton" data-draw="pieFace" data-source="facialRct"></div><p class="db-cite">Human facial nerve RCTs, read by hand</p></div>
+  </section>
+
+  <section class="va-sec" id="s-animal">
+    <h2>Most of the evidence is in animals</h2>
+    <p class="pe-note"><b data-draw="kAnimalShare" data-source="kpi" data-field="animal_share" data-row="0" class="dash-skeleton">—</b> of the papers where stimulation is the treatment for PNI or facial injury are animal studies. Rats regrow nerve faster and over shorter distances than people, so these results may not apply to people.</p>
+    <div class="pe-card" id="chart-types"><h3>Study types (PNI + facial, stimulation as treatment)</h3><div class="pe-pies dash-skeleton" data-draw="pieTypes" data-source="coretypes"></div><p class="db-cite">PubMed 2010–2026</p></div>
+    <div class="pe-card" id="chart-human-animal" style="margin-top:12px"><h3>People vs animals, by group</h3>
+      <p class="pe-note">Papers where stimulation is the treatment. The brain and spinal cord row counts papers by where they stimulate, across all injury groups. The hydrogel row is the implant search.</p>
+      <div class="pe-legend-o"><span><i style="background:var(--nr-navy,#2a3990)"></i>Human studies</span><span><i style="background:#bf9000"></i>Animal studies</span><span><i style="background:var(--cds-chart-muted)"></i>Lab cells only</span></div>
+      <div class="pe-stack dash-skeleton" data-draw="stackHumanAnimal" data-source="humanAnimal"></div>
+      <p class="db-cite">PubMed 2010–2026, coded from abstracts</p></div>
+  </section>
+
+  <details class="va-more" id="method">
+    <summary>How this was searched</summary>
+    <p class="pe-note">PubMed, 2010–2026, English, with an abstract. Stimulation terms (electrical stimulation, TENS, NMES, FES, TMS, tDCS, spinal cord and DRG stimulation, electroacupuncture) were crossed with 3 injury groups: PNI (arm, leg and brachial plexus), facial nerve, and other nerve injury or neuropathy. Each paper sits in one group. Case reports, trials, case series and animal studies were kept; reviews were not. A computer coded each abstract; every human PNI and facial study was then read by hand.</p>
+  </details>
+</div>
+</div>
+
+<div class="pe-v" id="tree" hidden>
+  <header class="pe-hero" id="hero-tree"><img src="../assets/img/hero.webp" alt="">
+    <h1 class="pe-title">Our tiling tree, with the evidence</h1>
+    <p class="pe-lede">Each branch of the electrical stimulation tree, with what people and animals show. Tap a box to see the details. Two boxes in dashed lines are branches the literature has that the board is missing.</p>
+  </header>
+
+  <section class="va-sec tr-sec" id="tree-map">
+    <div class="tr-root">Electrical stimulation</div>
+    <div class="tr-sides">
+      <div class="tr-side" id="side-inv">
+        <h3>Invasive</h3>
+        <div class="tr-row">
+          <button type="button" class="tr-node" data-node="pns" aria-pressed="false"><b>Peripheral nerve stimulator</b><span class="tr-term">LT · wire</span><span class="tr-stage" data-draw="stage" data-node="pns" data-source="tree" data-field="readiness" data-where="id=pns"></span></button>
+          <button type="button" class="tr-node" data-node="cns" aria-pressed="false"><b>Central nervous stimulator</b><span class="tr-term">LLT · wire</span><span class="tr-stage" data-draw="stage" data-node="cns" data-source="tree" data-field="readiness" data-where="id=cns"></span></button>
+          <button type="button" class="tr-node" data-node="surg" aria-pressed="false"><b>Surgical stimulation</b><span class="tr-term">ST · wires / electrodes</span><span class="tr-stage" data-draw="stage" data-node="surg" data-source="tree" data-field="readiness" data-where="id=surg"></span></button>
+        </div>
+        <div class="tr-sub">
+          <span class="tr-sublabel">From surgical stimulation, longer term</span>
+          <div class="tr-row">
+            <button type="button" class="tr-node focus" data-node="hydro" aria-pressed="true"><b>Hydrogel stimulator implanted during surgery</b><span class="tr-term">lt · our focus</span><span class="tr-stage" data-draw="stage" data-node="hydro" data-source="tree" data-field="readiness" data-where="id=hydro"></span></button>
+            <button type="button" class="tr-node" data-node="solar" aria-pressed="false"><b>Stimulated solar cells</b><span class="tr-term">lt · light powered</span><span class="tr-stage" data-draw="stage" data-node="solar" data-source="tree" data-field="readiness" data-where="id=solar"></span></button>
+            <button type="button" class="tr-node add" data-node="wireless" aria-pressed="false"><b>Wireless / bioresorbable implant</b><span class="tr-term">lt · suggested</span><span class="tr-stage" data-draw="stage" data-node="wireless" data-source="tree" data-field="readiness" data-where="id=wireless"></span></button>
+            <button type="button" class="tr-node add" data-node="self" aria-pressed="false"><b>Self-powered / ultrasound implant</b><span class="tr-term">lt · suggested</span><span class="tr-stage" data-draw="stage" data-node="self" data-source="tree" data-field="readiness" data-where="id=self"></span></button>
+          </div>
+        </div>
+      </div>
+      <div class="tr-side" id="side-non">
+        <h3>Noninvasive</h3>
+        <div class="tr-row">
+          <button type="button" class="tr-node" data-node="tens" aria-pressed="false"><b>Topical TENS units</b><span class="tr-term">ST · electrode patch</span><span class="tr-stage" data-draw="stage" data-node="tens" data-source="tree" data-field="readiness" data-where="id=tens"></span></button>
+          <button type="button" class="tr-node" data-node="estim" aria-pressed="false"><b>ESTIM (muscle)</b><span class="tr-term">ST · electrode patch</span><span class="tr-stage" data-draw="stage" data-node="estim" data-source="tree" data-field="readiness" data-where="id=estim"></span></button>
+          <button type="button" class="tr-node" data-node="tms" aria-pressed="false"><b>Transmagnetic stimulation</b><span class="tr-term">ST · coil</span><span class="tr-stage" data-draw="stage" data-node="tms" data-source="tree" data-field="readiness" data-where="id=tms"></span></button>
+        </div>
+      </div>
+    </div>
+    <div class="tr-key"><span><i class="k-clin"></i>Used in clinic</span><span><i class="k-trial"></i>In human trials</span><span><i class="k-animal"></i>Animal only</span></div>
+    <div class="pe-card tr-detail" id="node-detail" data-draw="nodeDetail" data-source="tree"></div>
+  </section>
+
+  <section class="va-sec" id="tree-numbers">
+    <h2>The tree in numbers</h2>
+    <p class="pe-note">The same research as charts. Tap a branch in the first chart to open its details above.</p>
+    <div class="pe-card" id="chart-ladder"><h3>How far each branch has got, for nerve regrowth or muscle</h3>
+      <p class="pe-note">A ring means the branch is also used in clinic today, mostly for pain.</p>
+      <div class="tl-ladder dash-skeleton" data-draw="ladder" data-source="tree"></div>
+      <p class="db-cite">Hand-coded from the PubMed searches</p></div>
+    <div class="pe-card" id="chart-duration" style="margin-top:12px"><h3>How long each branch stimulates</h3>
+      <p class="pe-note">Pale bars are the board's guess (ST, LT, LLT). Dark marks are what studies actually used.</p>
+      <div class="pe-legend-o"><span><i style="background:var(--nr-head);opacity:.22"></i>Board guess</span><span><i style="background:var(--nr-rasp,#d23369)"></i>Used in studies</span></div>
+      <div class="tl-dur dash-skeleton" data-draw="durChart" data-source="treedur"></div>
+      <p class="db-cite">Durations from the studies named in each tooltip</p></div>
+    <div class="db-charts" style="margin-top:12px">
+      <div class="pe-card" id="chart-tree-ha"><h3>People vs animals per branch</h3><p class="pe-note">Papers where stimulation is the treatment</p>
+        <div class="pe-legend-o"><span><i style="background:var(--nr-navy,#2a3990)"></i>Human studies</span><span><i style="background:#bf9000"></i>Animal studies</span></div>
+        <div class="pe-stack dash-skeleton" data-draw="stackTreeHA" data-source="treeHA"></div>
+        <p class="db-cite">First 4 rows: main search by where stimulated. Last 4: implant search</p></div>
+      <div class="pe-card" id="chart-tree-purpose"><h3>Pain or recovery? Human studies per branch</h3><p class="pe-note">The implant branches have no human studies yet</p>
+        <div class="pe-legend-o"><span><i style="background:var(--nr-rasp,#d23369)"></i>Pain</span><span><i style="background:var(--nr-navy,#2a3990)"></i>Recovery (incl. recovery + pain)</span><span><i style="background:var(--cds-chart-muted)"></i>Other</span></div>
+        <div class="pe-stack dash-skeleton" data-draw="stackTreePurpose" data-source="treePurpose"></div>
+        <p class="db-cite">Main search, coded from abstracts</p></div>
+    </div>
+  </section>
+
+  <section class="va-sec" id="hyd-deep">
+    <h2>Deep dive: hydrogel stimulators at transection surgery</h2>
+    <p class="pe-note">A second PubMed search for conductive or stimulating hydrogels, conduits and implants for nerve repair (2010–2026) found <b data-draw="hAll" data-source="hydKpi" data-field="all" data-row="0" class="dash-skeleton">—</b> papers. <b data-draw="hHyd" data-source="hydKpi" data-field="hydrogel" data-row="0" class="dash-skeleton">—</b> use a hydrogel, <b data-draw="hHydV" data-source="hydKpi" data-field="hydrogel_animals" data-row="0" class="dash-skeleton">—</b> of them tested in animals. None were tested in people.</p>
+    <div class="db-charts">
+      <div class="pe-card" id="chart-hyd-years"><h3>How the device gets its power, over time</h3><p class="pe-note">All papers in the implant search</p>
+        <div class="pe-legend-o" data-draw="powerKey"></div>
+        <div class="pe-stack dash-skeleton" data-draw="stackYears" data-source="hydYears"></div><p class="db-cite">PubMed, coded from abstracts</p></div>
+      <div class="pe-card" id="chart-hyd-power"><h3>Power source in hydrogel papers tested in animals</h3>
+        <div class="pe-pies dash-skeleton" data-draw="pieHydPower" data-source="hydPower"></div><p class="db-cite">PubMed, coded from abstracts</p></div>
+    </div>
+    <h3 class="tr-h">Hydrogel stimulators</h3>
+    <div class="es-cards dash-skeleton" data-draw="keyHydro" data-source="hydkey"></div>
+    <h3 class="tr-h">The competitor: wireless implants that dissolve</h3>
+    <div class="es-cards dash-skeleton" data-draw="keyWireless" data-source="hydkey"></div>
+    <h3 class="tr-h">Self-powered implants</h3>
+    <div class="es-cards dash-skeleton" data-draw="keySelf" data-source="hydkey"></div>
+    <h3 class="tr-h">Stimulated solar cells</h3>
+    <div class="es-cards dash-skeleton" data-draw="keySolar" data-source="hydkey"></div>
+    <h3 class="tr-h">Cautions: when stimulation hurt</h3>
+    <div class="es-cards dash-skeleton" data-draw="keyCaution" data-source="hydkey"></div>
+    <p class="pe-caveat">All hydrogel, wireless and solar results are from animals, mostly rats with a 10 mm sciatic gap. Rats regrow faster and over shorter distances than people.</p>
+    <details class="pe-raw" id="raw-hyd"><summary>All hydrogel and implant papers tested in animals, auto-coded</summary>
+      <div class="pe-tablewrap"><table class="pe-table" data-source="hydall" data-row-key="pmid"><thead><tr><th data-field="pmid">PubMed</th><th data-field="hydrogel">Hydrogel?</th><th data-field="power">Power</th><th data-field="model">Model</th><th data-field="gap_mm">Gap (mm)</th><th data-field="muscle">Muscle measured</th><th data-field="autograft_claim">Says ~autograft</th><th data-field="material">Material</th><th data-field="year">Year</th><th data-field="title">Title</th></tr></thead><tbody data-draw="tblHyd"></tbody></table></div>
+    </details>
+  </section>
+</div>
+
+<div class="pe-v" id="explore" hidden>
+  <header class="pe-hero" id="hero-db"><img src="../assets/img/hero.webp" alt="">
+    <h1 class="pe-title">Estim for nerve injury: explorer</h1>
+    <p class="pe-lede">Brain, spinal cord, nerve and muscle stimulation across PNI, facial nerve and other neuropathy papers.</p>
+  </header>
+
+  <div class="db-bar es-filters" id="filters">
+    <label for="f-grp">Injury group</label>
+    <select class="dash-select" id="f-grp" aria-label="Injury group">
+      <option value="">All 3 groups</option><option value="PNI">PNI (limb + plexus)</option><option value="Facial">Facial nerve</option><option value="Other neuropathy">Other nerve injury / neuropathy</option>
+    </select>
+    <label for="f-des">Studies</label>
+    <select class="dash-select" id="f-des" aria-label="Studies">
+      <option value="Human">Human</option><option value="Animal">Animal</option><option value="">Human + animal</option>
+    </select>
+    <span class="db-hint">Filters change the charts marked ⧉</span>
+  </div>
+
+  <section class="db-sec" id="kpis">
+    <div class="db-kpis">
+      <div class="pe-card pe-stat"><span class="pe-big dash-skeleton" data-draw="kFound" data-source="kpi" data-field="found" data-row="0"></span><span class="pe-lab">papers found</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big dash-skeleton" data-draw="kCore" data-source="kpi" data-field="core" data-row="0"></span><span class="pe-lab">PNI + facial with stim as the treatment</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big dash-skeleton" data-draw="kAnimal" data-source="kpi" data-field="animal_share" data-row="0"></span><span class="pe-lab">of those are animal studies</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big dash-skeleton" data-draw="kChecked" data-source="kpi" data-field="checked" data-row="0"></span><span class="pe-lab">human studies read by hand</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big dash-skeleton" data-draw="kYes" data-source="kpi" data-field="yes" data-row="0"></span><span class="pe-lab">directly about nerve-injury recovery</span></div>
+      <div class="pe-card pe-stat hl"><span class="pe-big dash-skeleton" data-draw="kNerveRct" data-source="kpi" data-field="nerve_rct_helped" data-row="0"></span><span class="pe-lab">of <b data-draw="kNerveRctN" data-source="kpi" data-field="nerve_rct" data-row="0">—</b> PNI nerve-stim trials helped</span></div>
+    </div>
+  </section>
+
+  <section class="db-sec" id="charts">
+    <div class="db-charts">
+      <div class="pe-card" id="chart-site"><h3>⧉ Where stimulated and what for</h3><p class="pe-note">Papers where stim is the treatment. A paper that stimulates 2 places counts once for each.</p>
+        <div class="pe-legend-o"><span><i style="background:var(--nr-rasp,#d23369)"></i>Pain</span><span><i style="background:#bf9000"></i>Recovery + pain</span><span><i style="background:var(--nr-navy,#2a3990)"></i>Recovery</span><span><i style="background:var(--cds-chart-muted)"></i>Other</span></div>
+        <div class="pe-stack dash-skeleton" data-draw="stackSite" data-source="sitePurpose"></div><p class="db-cite">PubMed, coded from abstracts</p></div>
+      <div class="pe-card" id="chart-group"><h3>⧉ What it is for, by injury group</h3><p class="pe-note">Same papers, split by injury group</p>
+        <div class="pe-legend-o"><span><i style="background:var(--nr-rasp,#d23369)"></i>Pain</span><span><i style="background:#bf9000"></i>Recovery + pain</span><span><i style="background:var(--nr-navy,#2a3990)"></i>Recovery</span><span><i style="background:var(--cds-chart-muted)"></i>Other</span></div>
+        <div class="pe-stack dash-skeleton" data-draw="stackGroup" data-source="groupPurpose"></div><p class="db-cite">PubMed, coded from abstracts</p></div>
+      <div class="pe-card" id="chart-checked"><h3>Result by where stimulated (read by hand)</h3><p class="pe-note">Human PNI + facial studies directly about recovery</p>
+        <div class="pe-legend-o"><span><i style="background:var(--nr-navy,#2a3990)"></i>Helped</span><span><i style="background:#bf9000"></i>Mixed</span><span><i style="background:var(--nr-rasp,#d23369)"></i>No clear benefit</span><span><i style="background:var(--cds-chart-muted)"></i>No results / other</span></div>
+        <div class="pe-stack dash-skeleton" data-draw="stackChecked" data-source="checkedResult"></div><p class="db-cite">Read by hand</p></div>
+      <div class="pe-card" id="chart-auto"><h3>⧉ Result as the authors report it</h3><p class="pe-note">Auto-coded from the abstract conclusion, so check before quoting</p>
+        <div class="pe-legend-o"><span><i style="background:var(--nr-navy,#2a3990)"></i>Helped</span><span><i style="background:#bf9000"></i>Mixed</span><span><i style="background:var(--nr-rasp,#d23369)"></i>No clear benefit</span><span><i style="background:var(--cds-chart-muted)"></i>Not clear</span></div>
+        <div class="pe-stack dash-skeleton" data-draw="stackAuto" data-source="resultAuto"></div><p class="db-cite">PubMed, coded from abstracts</p></div>
+      <div class="pe-card" id="chart-rel"><h3>How many human matches were on topic</h3><div class="pe-pies dash-skeleton" data-draw="pieRel" data-source="relevance"></div><p class="db-cite">75 human PNI + facial papers, read by hand</p></div>
+      <div class="pe-card" id="chart-types-db"><h3>Study types (PNI + facial)</h3><div class="pe-pies dash-skeleton" data-draw="pieTypes" data-source="coretypes"></div><p class="db-cite">Animal studies may not apply to people</p></div>
+    </div>
+  </section>
+
+  <section class="db-sec db-raw" id="raw">
+    <h2>The papers</h2>
+    <details class="pe-raw" id="raw-human"><summary>Human studies, read by hand (75)</summary>
+      <div class="pe-tablewrap"><table class="pe-table" data-source="human" data-row-key="pmid"><thead><tr><th data-field="pmid">PubMed</th><th data-field="relevant">On topic?</th><th data-field="result">Result</th><th data-field="finding">Key finding</th><th data-field="site">Where</th><th data-field="group">Group</th><th data-field="type">Type</th><th data-field="n">n</th><th data-field="year">Year</th></tr></thead><tbody data-draw="tblHuman"></tbody></table></div>
+    </details>
+    <details class="pe-raw" id="raw-core"><summary>All PNI + facial papers, auto-coded (270, filtered by group and study type)</summary>
+      <div class="pe-tablewrap"><table class="pe-table" data-source="core" data-row-key="pmid"><thead><tr><th data-field="pmid">PubMed</th><th data-field="caveat">Animal caveat</th><th data-field="species">Species</th><th data-field="group">Group</th><th data-field="type">Type</th><th data-field="site">Where</th><th data-field="stim">What was used</th><th data-field="purpose">Purpose</th><th data-field="result">Result (auto)</th><th data-field="hz">Hz</th><th data-field="year">Year</th><th data-field="title">Title</th></tr></thead><tbody data-draw="tblCore"></tbody></table></div>
+    </details>
+    <p class="pe-note">The same data, with every tab, is in the PNI Estim Studies sheet.</p>
+  </section>
+</div>
+  <img class="pe-motif" src="../assets/img/motif.svg" alt="">
+  <div class="pe-foot"></div>
+</div>
+
+<script>(function(){
+window.PE = (function () {
+  const pct = d3.format('.0%');
+  const num = d3.format(',');
+  function fail(el, st) {
+    if (st === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return true; }
+    if (st !== 'ok') { el.classList.remove('dash-skeleton'); const p = document.createElement('p'); p.className = 'pe-err'; p.textContent = st === 'error' ? "This part couldn't load." : 'Waiting for the data.'; el.replaceChildren(p); return true; }
+    el.classList.remove('dash-skeleton');
+    return false;
+  }
+  function stat(el, src, field, fmt) {
+    const d = dash.data(src);
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    el.classList.remove('dash-skeleton');
+    const v = d.data && d.data[0] ? d.data[0][field] : null;
+    el.textContent = v === null || v === undefined ? '—' : fmt(Number(v));
+  }
+  return {pct, num, fail, stat};
+})();
+PE.pieColors = (label, i) => (/^Not (clear|stated)|^No results/.test(label) ? 'var(--cds-chart-muted)' : (['var(--nr-navy,#2a3990)', 'var(--nr-rasp,#d23369)', '#7e91c9', '#bf9000', '#9c254d', '#3d8b7a']))[i % 6];
+PE.pie = function (el, src, labelKey, valueKey) {
+  const d = dash.data(src);
+  if (PE.fail(el, d.status)) return;
+  const rows = (d.data || []).filter((r) => Number(r[valueKey]) > 0);
+  const total = d3.sum(rows, (r) => Number(r[valueKey]));
+  el.replaceChildren();
+  const wrap = document.createElement('div'); wrap.className = 'pe-pie';
+  const size = 180, r = size / 2, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', rows.map((x) => x[labelKey] + ' ' + x[valueKey]).join(', '));
+  const arcs = d3.pie().sort(null).value((x) => Number(x[valueKey]))(rows);
+  const arc = d3.arc().innerRadius(r * 0.55).outerRadius(r - 2);
+  const tip = document.createElement('div'); tip.className = 'pe-dottip';
+  let ci = 0; const colorOf = new Map();
+  rows.forEach((x) => { colorOf.set(x[labelKey], x.color || PE.pieColors(x[labelKey], ci++)); });
+  arcs.forEach((a) => {
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', arc(a)); p.setAttribute('transform', 'translate(' + r + ',' + r + ')');
+    p.setAttribute('style', 'fill:' + colorOf.get(a.data[labelKey]) + ';stroke:var(--nr-card,#fff);stroke-width:1.5');
+    p.onpointerenter = (e) => { const b = el.getBoundingClientRect(); tip.textContent = a.data[labelKey] + ': ' + a.data[valueKey] + ' (' + PE.pct(a.data[valueKey] / total) + ')'; tip.style.left = Math.max(0, e.clientX - b.left + 8) + 'px'; tip.style.top = (e.clientY - b.top + 8) + 'px'; tip.classList.add('on'); };
+    p.onpointerleave = () => tip.classList.remove('on');
+    svg.appendChild(p);
+  });
+  const mid = document.createElementNS(NS, 'text'); mid.setAttribute('x', r); mid.setAttribute('y', r + 6); mid.setAttribute('text-anchor', 'middle');
+  mid.setAttribute('style', 'font:400 22px Roboto,Arial,sans-serif;fill:var(--nr-head)'); mid.textContent = PE.num(total); svg.appendChild(mid);
+  const key = document.createElement('ul'); key.className = 'pe-piekey';
+  rows.forEach((x) => {
+    const li = document.createElement('li'); const sw = document.createElement('i'); sw.style.background = colorOf.get(x[labelKey]);
+    const lab = document.createElement('span'); lab.textContent = x[labelKey];
+    const v = document.createElement('b'); v.dataset.source = src; v.dataset.field = valueKey; v.dataset.row = String((d.data || []).indexOf(x)); v.textContent = PE.num(x[valueKey]);
+    const pc = document.createElement('em'); pc.textContent = PE.pct(Number(x[valueKey]) / total);
+    li.append(sw, lab, v, pc); key.appendChild(li);
+  });
+  wrap.append(svg, key); el.append(wrap, tip);
+};
+PE.stack = function (el, src, keys) {
+  const d = dash.data(src);
+  if (PE.fail(el, d.status)) return;
+  const rows = (d.data || []).filter((r) => r.n > 0), max = Math.max(1, ...rows.map((r) => r.n));
+  el.replaceChildren();
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'pe-err'; p.textContent = 'No papers match these filters.'; el.appendChild(p); return; }
+  const tip = document.createElement('div'); tip.className = 'pe-dottip';
+  rows.forEach((r) => {
+    const ri = (d.data || []).indexOf(r);
+    const row = document.createElement('div'); row.className = 'pe-srow';
+    const lab = document.createElement('div'); lab.className = 'pe-slab'; lab.textContent = r.label;
+    const track = document.createElement('div'); track.className = 'pe-strack';
+    const bar = document.createElement('div'); bar.className = 'pe-sbar'; bar.style.width = (r.n / max * 100) + '%';
+    keys.forEach(([k, name, color]) => {
+      const v = Number(r[k]) || 0; if (!v) return;
+      const seg = document.createElement('span'); seg.className = 'pe-sseg'; seg.style.flex = String(v); seg.style.background = color;
+      if (v / r.n >= 0.18 && r.n / max > 0.25) { const t = document.createElement('b'); t.dataset.source = src; t.dataset.field = k; t.dataset.row = String(ri); t.textContent = PE.num(v); seg.appendChild(t); }
+      seg.onpointerenter = (e) => { const b = el.getBoundingClientRect(); tip.textContent = r.label + ' · ' + name + ': ' + v + ' of ' + r.n + ' (' + PE.pct(v / r.n) + ')'; tip.style.left = Math.max(0, e.clientX - b.left + 8) + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px'; tip.classList.add('on'); };
+      seg.onpointerleave = () => tip.classList.remove('on');
+      bar.appendChild(seg);
+    });
+    const n = document.createElement('span'); n.className = 'pe-sn'; n.dataset.source = src; n.dataset.field = 'n'; n.dataset.row = String(ri); n.textContent = 'n=' + r.n;
+    track.append(bar, n); row.append(lab, track); el.appendChild(row);
+  });
+  el.appendChild(tip);
+};
+window.PURP = [['pain', 'Pain', 'var(--nr-rasp,#d23369)'], ['both', 'Recovery + pain', '#bf9000'], ['rec', 'Recovery', 'var(--nr-navy,#2a3990)'], ['other', 'Other', 'var(--cds-chart-muted)']];
+window.RES = [['helped', 'Helped', 'var(--nr-navy,#2a3990)'], ['mixed', 'Mixed', '#bf9000'], ['nob', 'No clear benefit', 'var(--nr-rasp,#d23369)'], ['other', 'No results / other', 'var(--cds-chart-muted)']];
+window.RESA = [['helped', 'Helped', 'var(--nr-navy,#2a3990)'], ['mixed', 'Mixed', '#bf9000'], ['nob', 'No clear benefit', 'var(--nr-rasp,#d23369)'], ['nc', 'Not clear', 'var(--cds-chart-muted)']];
+
+})();</script>
+<script>(function(){
+const SITES = ['Brain', 'Spinal cord / roots', 'Nerve', 'Nerve through skin (TENS)', 'Acupuncture points', 'Muscle', 'Not clear'];
+const SITE_LABEL = {'Brain': 'Brain (upstream)', 'Spinal cord / roots': 'Spinal cord / roots (upstream)', 'Nerve': 'The nerve', 'Nerve through skin (TENS)': 'Nerve, through skin (TENS)', 'Acupuncture points': 'Electroacupuncture', 'Muscle': 'The muscle (downstream)', 'Not clear': 'Not clear'};
+function purposeRows(ag, keep, labelOf, order) {
+  const m = new Map(order.map((k) => [k, {label: labelOf(k), n: 0, pain: 0, both: 0, rec: 0, other: 0}]));
+  ag.filter(keep).forEach((r) => {
+    const o = m.get(r.key); if (!o) return;
+    const v = Number(r.papers) || 0; o.n += v;
+    if (r.purpose === 'Pain') o.pain += v; else if (r.purpose === 'Recovery + pain') o.both += v; else if (r.purpose === 'Recovery') o.rec += v; else o.other += v;
+  });
+  return Array.from(m.values());
+}
+dash.calc('sitePurposeHuman', {title: 'What each site is used for (human)', description: 'Human papers where stimulation is the treatment, all 3 injury groups, counted by site and purpose.',
+  inputs: ['ag'], fn: (ag) => purposeRows(ag.map((r) => Object.assign({key: r.site}, r)), (r) => r.stim_is_treatment && r.design === 'Human', (k) => SITE_LABEL[k], SITES)});
+dash.calc('sitePurpose', {title: 'Site and purpose (filtered)', description: 'Papers where stimulation is the treatment, counted by site and purpose, for the chosen injury group and study type.',
+  inputs: ['ag'], fn: (ag) => { const p = dash.params(); return purposeRows(ag.map((r) => Object.assign({key: r.site}, r)), (r) => r.stim_is_treatment && (!p.grp || r.group === p.grp) && (!p.des || r.design === p.des), (k) => SITE_LABEL[k], SITES); }});
+dash.calc('groupPurpose', {title: 'Purpose by injury group (filtered)', description: 'Papers where stimulation is the treatment, counted by injury group and purpose, for the chosen study type.',
+  inputs: ['ag'], fn: (ag) => { const p = dash.params(); return purposeRows(ag.map((r) => Object.assign({key: r.group}, r)), (r) => r.stim_is_treatment && (!p.des || r.design === p.des), (k) => k, ['PNI', 'Facial', 'Other neuropathy']); }});
+dash.calc('resultAuto', {title: 'Reported result (filtered)', description: 'Result coded from each abstract conclusion, by injury group, for the chosen study type.',
+  inputs: ['ag'], fn: (ag) => { const p = dash.params(); return ['PNI', 'Facial', 'Other neuropathy'].filter((g) => !p.grp || g === p.grp).map((g) => {
+    const o = {label: g, n: 0, helped: 0, mixed: 0, nob: 0, nc: 0};
+    ag.filter((r) => r.stim_is_treatment && r.group === g && (!p.des || r.design === p.des)).forEach((r) => { const v = Number(r.papers) || 0; o.n += v; o[{Helped: 'helped', Mixed: 'mixed', 'No clear benefit': 'nob'}[r.result] || 'nc'] += v; });
+    return o; }); }});
+function bucket(site) { return /^Brain/.test(site) ? 'Brain (upstream)' : site === 'Muscle' ? 'The muscle' : /^Face/.test(site) ? 'Face, through skin' : /^Spinal/.test(site) ? 'Spinal cord + nerve' : 'The nerve'; }
+dash.calc('checkedResult', {title: 'Hand-checked result by site', description: 'Human PNI and facial studies marked as directly about recovery, counted by where they stimulate and their result.',
+  inputs: ['human'], fn: (human) => ['The nerve', 'Face, through skin', 'The muscle', 'Brain (upstream)'].map((b) => {
+    const o = {label: b, n: 0, helped: 0, mixed: 0, nob: 0, other: 0};
+    human.filter((r) => r.relevant === 'Yes' && bucket(r.site) === b).forEach((r) => { o.n++; o[{Helped: 'helped', Mixed: 'mixed', 'No clear benefit': 'nob'}[r.result] || 'other']++; });
+    return o; })});
+dash.calc('relevance', {title: 'On-topic check', description: 'How the 75 human PNI and facial matches were judged when read by hand.',
+  inputs: ['human'], fn: (human) => [['Yes', 'Directly about recovery'], ['Partly', 'Partly (pain or symptoms only)'], ['No', 'Not about nerve injury']].map(([k, label]) => ({label, papers: human.filter((r) => r.relevant === k).length}))});
+dash.calc('facialRct', {title: 'Facial palsy trials by result', description: 'Human facial nerve RCTs about recovery, by hand-checked result.',
+  inputs: ['human'], fn: (human) => ['Helped', 'Mixed', 'No clear benefit'].map((k) => ({label: k, papers: human.filter((r) => r.group === 'Facial' && r.type === 'Trial (RCT)' && r.relevant === 'Yes' && r.result === k).length, color: {Helped: 'var(--nr-navy,#2a3990)', Mixed: '#bf9000', 'No clear benefit': 'var(--nr-rasp,#d23369)'}[k]}))});
+dash.calc('kpi', {title: 'Headline numbers', description: 'Totals for the headline figures, from the search totals, study types, hand-checked studies and coded counts.',
+  inputs: ['totals', 'coretypes', 'human', 'ag'], fn: (totals, coretypes, human, ag) => {
+    const animal = (coretypes.find((r) => r.type === 'Animal study') || {}).papers || 0;
+    const core = d3.sum(coretypes, (r) => Number(r.papers));
+    const nr = human.filter((r) => r.group === 'PNI' && r.type === 'Trial (RCT)' && r.relevant === 'Yes' && r.site === 'Nerve');
+    const fr = human.filter((r) => r.group === 'Facial' && r.type === 'Trial (RCT)' && r.relevant === 'Yes');
+    const br = ag.filter((r) => r.stim_is_treatment && r.design === 'Human' && r.site === 'Brain');
+    return [{found: totals[0] ? totals[0].found : null, core, animal, animal_share: core ? animal / core : null, checked: human.length,
+      yes: human.filter((r) => r.relevant === 'Yes').length,
+      nerve_rct: nr.length, nerve_rct_helped: nr.filter((r) => r.result === 'Helped').length,
+      facial_rct: fr.length, facial_rct_helped: fr.filter((r) => r.result === 'Helped').length,
+      brain_human: d3.sum(br, (r) => Number(r.papers)), brain_pain: d3.sum(br.filter((r) => r.purpose === 'Pain'), (r) => Number(r.papers))}];
+  }});
+
+dash.draw('kHelpedOf', (el) => { const d = dash.data('kpi'); if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; } el.classList.remove('dash-skeleton'); const k = d.data[0];
+  const a = document.createElement('span'); a.dataset.source = 'kpi'; a.dataset.field = 'nerve_rct_helped'; a.dataset.row = '0'; a.textContent = k.nerve_rct_helped;
+  const b = document.createElement('span'); b.dataset.source = 'kpi'; b.dataset.field = 'nerve_rct'; b.dataset.row = '0'; b.textContent = k.nerve_rct;
+  el.replaceChildren(a, document.createTextNode(' of '), b); });
+[['kBrain', 'brain_human', PE.num], ['kBrainPain', 'brain_pain', PE.num], ['kFaceHelped', 'facial_rct_helped', PE.num], ['kFaceRct', 'facial_rct', PE.num], ['kAnimalShare', 'animal_share', PE.pct],
+ ['kFound', 'found', PE.num], ['kCore', 'core', PE.num], ['kAnimal', 'animal_share', PE.pct], ['kChecked', 'checked', PE.num], ['kYes', 'yes', PE.num], ['kNerveRct', 'nerve_rct_helped', PE.num], ['kNerveRctN', 'nerve_rct', PE.num]]
+  .forEach(([name, f, fmt]) => dash.draw(name, (el) => PE.stat(el, 'kpi', f, fmt)));
+
+dash.draw('stackUpHuman', (el) => PE.stack(el, 'sitePurposeHuman', PURP));
+dash.draw('stackSite', (el) => PE.stack(el, 'sitePurpose', PURP));
+dash.draw('stackGroup', (el) => PE.stack(el, 'groupPurpose', PURP));
+dash.draw('stackChecked', (el) => PE.stack(el, 'checkedResult', RES));
+dash.draw('stackAuto', (el) => PE.stack(el, 'resultAuto', RESA));
+dash.draw('pieFace', (el) => PE.pie(el, 'facialRct', 'label', 'papers'));
+dash.draw('pieTypes', (el) => PE.pie(el, 'coretypes', 'type', 'papers'));
+dash.draw('pieRel', (el) => PE.pie(el, 'relevance', 'label', 'papers'));
+
+function cards(el, keep) {
+  const d = dash.data('human');
+  if (PE.fail(el, d.status)) return;
+  el.replaceChildren();
+  const ord = {Helped: 0, Mixed: 1, 'No clear benefit': 2};
+  (d.data || []).filter(keep).sort((a, b) => (ord[a.result] ?? 3) - (ord[b.result] ?? 3) || b.year - a.year).forEach((r) => {
+    const c = document.createElement('div'); c.className = 'es-card';
+    const pill = document.createElement('span'); pill.className = 'es-res ' + ({Helped: 'helped', Mixed: 'mixed', 'No clear benefit': 'nob'}[r.result] || '');
+    pill.dataset.source = 'human'; pill.dataset.field = 'result'; pill.dataset.where = 'pmid=' + encodeURIComponent(r.pmid); pill.textContent = r.result;
+    const p = document.createElement('p'); p.dataset.source = 'human'; p.dataset.field = 'finding'; p.dataset.where = 'pmid=' + encodeURIComponent(r.pmid); p.textContent = r.finding;
+    const m = document.createElement('span'); m.className = 'es-meta';
+    const a = document.createElement('a'); a.className = 'pe-link'; a.href = 'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(r.pmid) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'PubMed ' + r.pmid;
+    m.append(r.type + ' · ' + r.year + ' · ', a);
+    c.append(pill, p, m); el.appendChild(c);
+  });
+}
+dash.draw('cardsNerve', (el) => cards(el, (r) => r.group === 'PNI' && r.type === 'Trial (RCT)' && r.relevant === 'Yes' && r.site === 'Nerve'));
+dash.draw('cardsMuscle', (el) => cards(el, (r) => r.relevant === 'Yes' && r.site === 'Muscle'));
+
+function tbl(tbody, src, cols, keep) {
+  const d = dash.data(src);
+  tbody.replaceChildren();
+  if (d.status !== 'ok') return;
+  (d.data || []).filter(keep).forEach((r) => {
+    const tr = document.createElement('tr');
+    cols.forEach((c) => {
+      const td = document.createElement('td');
+      if (c === 'pmid') { const a = document.createElement('a'); a.className = 'pe-link'; a.href = 'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(r.pmid) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.pmid; td.appendChild(a); }
+      else td.textContent = r[c] === null || r[c] === undefined ? '' : String(r[c]);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+dash.draw('tblHuman', (tb) => tbl(tb, 'human', ['pmid', 'relevant', 'result', 'finding', 'site', 'group', 'type', 'n', 'year'], () => true));
+dash.draw('tblCore', (tb) => { const p = dash.params(); tbl(tb, 'core', ['pmid', 'caveat', 'species', 'group', 'type', 'site', 'stim', 'purpose', 'result', 'hz', 'year', 'title'],
+  (r) => (!p.grp || r.group === p.grp) && (!p.des || (p.des === 'Human' ? r.species === 'Human' : r.species !== 'Human'))); });
+
+dash.onData(() => {
+  const p = dash.params();
+  document.querySelectorAll('#f-grp').forEach((s) => { if (document.activeElement !== s) s.value = p.grp || ''; });
+  document.querySelectorAll('#f-des').forEach((s) => { if (document.activeElement !== s) s.value = p.des ?? 'Human'; });
+});
+document.querySelectorAll('#f-grp').forEach((s) => s.addEventListener('change', () => dash.setParams({grp: s.value})));
+document.querySelectorAll('#f-des').forEach((s) => s.addEventListener('change', () => dash.setParams({des: s.value})));
+
+function peView(id) {
+  const views = document.querySelectorAll('.pe-v');
+  if (!Array.from(views).some((v) => v.id === id)) return;
+  views.forEach((v) => { v.hidden = v.id !== id; });
+  document.querySelectorAll('.pe-view button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === id ? 'true' : 'false'));
+}
+document.querySelectorAll('.pe-view button').forEach(function (b) {
+  b.addEventListener('click', function () { peView(b.dataset.view); dash.setLink(b.dataset.view); });
+});
+if (location.hash) peView(location.hash.slice(1));
+let peViews = null;
+window.addEventListener('beforeprint', function () { if (peViews === null) { peViews = Array.from(document.querySelectorAll('.pe-v')).map((v) => v.hidden); document.querySelectorAll('.pe-v').forEach((v) => { v.hidden = false; }); } });
+window.addEventListener('afterprint', function () { if (peViews) { document.querySelectorAll('.pe-v').forEach((v, i) => { v.hidden = peViews[i]; }); peViews = null; } });
+
+})();</script>
+<script>(function(){
+window.TREE_SEL = 'hydro';
+function stageClass(s) { return /^Used in clinic/.test(s) ? 'clin' : /human trials/.test(s) ? 'trial' : /Animal/.test(s) ? 'animal' : ''; }
+dash.draw('stage', (el) => {
+  const d = dash.data('tree');
+  if (d.status !== 'ok') { el.textContent = '—'; return; }
+  const r = (d.data || []).find((x) => x.id === el.dataset.node);
+  el.className = 'tr-stage ' + (r ? stageClass(r.readiness) : '');
+  el.textContent = r ? (stageClass(r.readiness) === 'clin' ? 'In clinic' : stageClass(r.readiness) === 'trial' ? 'Human trials' : stageClass(r.readiness) === 'animal' ? 'Animal only' : r.readiness) : '—';
+});
+dash.draw('nodeDetail', (el) => {
+  const d = dash.data('tree');
+  if (PE.fail(el, d.status)) return;
+  const r = (d.data || []).find((x) => x.id === window.TREE_SEL) || (d.data || [])[0];
+  el.replaceChildren();
+  if (!r) return;
+  const w = 'id=' + encodeURIComponent(r.id);
+  const h = document.createElement('h3'); h.dataset.source = 'tree'; h.dataset.field = 'label'; h.dataset.where = w; h.textContent = r.label;
+  const sub = document.createElement('p'); sub.className = 'pe-note'; sub.textContent = r.side + ' · ' + r.term + ' · ' + r.interface + ' · mostly for ' + r.used_for.toLowerCase();
+  const dl = document.createElement('dl');
+  [['Human evidence', 'human'], ['Animal evidence', 'animal'], ['Best result', 'best'], ['Muscle angle', 'muscle'], ['Where it stands', 'readiness'], ['For our project', 'note'], ['Key papers', 'pmids']].forEach(([lab, f]) => {
+    const dt = document.createElement('dt'); dt.textContent = lab;
+    const dd = document.createElement('dd'); dd.dataset.source = 'tree'; dd.dataset.field = f; dd.dataset.where = w;
+    if (f === 'pmids') {
+      String(r.pmids || '').split(/,\s*/).filter((p) => /^\d+$/.test(p)).forEach((p, i) => { if (i) dd.append(', '); const a = document.createElement('a'); a.className = 'pe-link'; a.href = 'https://pubmed.ncbi.nlm.nih.gov/' + p + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = p; dd.appendChild(a); });
+    } else dd.textContent = r[f] || '';
+    dl.append(dt, dd);
+  });
+  el.append(h, sub, dl);
+});
+document.querySelectorAll('.tr-node').forEach((b) => b.addEventListener('click', () => {
+  window.TREE_SEL = b.dataset.node;
+  document.querySelectorAll('.tr-node').forEach((x) => x.setAttribute('aria-pressed', x === b ? 'true' : 'false'));
+  dash.draw('nodeDetail');
+  dash.draw('ladder');
+}));
+
+window.POWERS = [['Wired, external', 'var(--nr-navy,#2a3990)'], ['Conductive only (no stim)', '#7e91c9'], ['Wireless implant (RF / inductive)', 'var(--nr-rasp,#d23369)'], ['Ultrasound-driven piezo', '#bf9000'], ['Piezo (movement or ultrasound)', '#e0b23a'], ['Self-powered (motion / battery)', '#3d8b7a'], ['Light (photovoltaic / NIR)', '#7a5fb0'], ['Magnetic field', '#9c254d']];
+dash.calc('hydKpi', {title: 'Implant search totals', description: 'Papers in the hydrogel and implant search, how many use a hydrogel, and how many were tested in animals.',
+  inputs: ['hydagg'], fn: (agg) => [{all: d3.sum(agg, (r) => r.papers), hydrogel: d3.sum(agg.filter((r) => r.hydrogel === 'Yes'), (r) => r.papers),
+    hydrogel_animals: d3.sum(agg.filter((r) => r.hydrogel === 'Yes' && r.tested_in === 'Animals'), (r) => r.papers),
+    animals: d3.sum(agg.filter((r) => r.tested_in === 'Animals'), (r) => r.papers)}]});
+dash.calc('hydYears', {title: 'Implant papers by period and power', description: 'Papers in the implant search, grouped into periods and split by how the device is powered.',
+  inputs: ['hydagg'], fn: (agg) => [[2010, 2013], [2014, 2017], [2018, 2021], [2022, 2023], [2024, 2025], [2026, 2027]].map(([a, b]) => {
+    const o = {label: a + '–' + String(b).slice(2), n: 0};
+    POWERS.forEach((p, i) => { o['p' + i] = 0; });
+    agg.filter((r) => r.year >= a && r.year <= b).forEach((r) => { const i = POWERS.findIndex((p) => p[0] === r.power); if (i >= 0) { o['p' + i] += r.papers; o.n += r.papers; } });
+    return o; })});
+dash.calc('hydPower', {title: 'Hydrogel papers in animals by power', description: 'Hydrogel papers tested in animals, split by how the device is powered.',
+  inputs: ['hydagg'], fn: (agg) => POWERS.map(([p, c]) => ({label: p, papers: d3.sum(agg.filter((r) => r.hydrogel === 'Yes' && r.tested_in === 'Animals' && r.power === p), (r) => r.papers), color: c}))});
+dash.draw('hAll', (el) => PE.stat(el, 'hydKpi', 'all', PE.num));
+dash.draw('hHyd', (el) => PE.stat(el, 'hydKpi', 'hydrogel', PE.num));
+dash.draw('hHydV', (el) => PE.stat(el, 'hydKpi', 'hydrogel_animals', PE.num));
+dash.draw('powerKey', (el) => { el.replaceChildren(...POWERS.map(([p, c]) => { const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = c; s.append(i, p); return s; })); });
+dash.draw('stackYears', (el) => PE.stack(el, 'hydYears', POWERS.map(([p, c], i) => ['p' + i, p, c])));
+dash.draw('pieHydPower', (el) => PE.pie(el, 'hydPower', 'label', 'papers'));
+
+function keyCards(el, node) {
+  const d = dash.data('hydkey');
+  if (PE.fail(el, d.status)) return;
+  el.replaceChildren();
+  (d.data || []).filter((r) => r.node === node).forEach((r) => {
+    const w = 'pmid=' + encodeURIComponent(r.pmid);
+    const c = document.createElement('div'); c.className = 'es-card';
+    const tag = document.createElement('span'); tag.className = 'es-tag'; tag.dataset.source = 'hydkey'; tag.dataset.field = 'power'; tag.dataset.where = w; tag.textContent = r.power;
+    const dev = document.createElement('p'); dev.dataset.source = 'hydkey'; dev.dataset.field = 'device'; dev.dataset.where = w; dev.style.fontWeight = '700'; dev.textContent = r.device;
+    const res = document.createElement('p'); res.dataset.source = 'hydkey'; res.dataset.field = 'result'; res.dataset.where = w; res.textContent = r.result;
+    const meta = document.createElement('span'); meta.className = 'es-meta'; meta.textContent = r.model + (r.dose && r.dose !== '—' && r.dose !== 'Not in abstract' ? ' · ' + r.dose : '');
+    c.append(tag, dev, res, meta);
+    if (r.vs_autograft && !/^(Not stated|—)$/.test(r.vs_autograft)) { const v = document.createElement('span'); v.className = 'es-meta'; v.dataset.source = 'hydkey'; v.dataset.field = 'vs_autograft'; v.dataset.where = w; v.textContent = 'vs autograft: ' + r.vs_autograft; c.appendChild(v); }
+    if (r.why) { const y = document.createElement('span'); y.className = 'es-why'; y.dataset.source = 'hydkey'; y.dataset.field = 'why'; y.dataset.where = w; y.textContent = r.why; c.appendChild(y); }
+    const m = document.createElement('span'); m.className = 'es-meta'; const a = document.createElement('a'); a.className = 'pe-link'; a.href = 'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(r.pmid) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'PubMed ' + r.pmid; m.append(r.year + ' · ', a); c.appendChild(m);
+    el.appendChild(c);
+  });
+}
+dash.draw('keyHydro', (el) => keyCards(el, 'Hydrogel stimulator'));
+dash.draw('keyWireless', (el) => keyCards(el, 'Bioresorbable wireless implant'));
+dash.draw('keySelf', (el) => keyCards(el, 'Self-powered implant'));
+dash.draw('keySolar', (el) => keyCards(el, 'Stimulated solar cells'));
+dash.draw('keyCaution', (el) => keyCards(el, 'Caution'));
+dash.calc('humanAnimal', {title: 'Human vs animal papers by group', description: 'Papers where stimulation is the treatment, split into human and animal studies for each injury group, for brain and spinal cord stimulation, and for the hydrogel and implant search.',
+  inputs: ['ag', 'hydagg'], fn: (ag, hydagg) => {
+    const tx = ag.filter((r) => r.stim_is_treatment);
+    const row = (label, rs) => { const human = d3.sum(rs.filter((r) => r.design === 'Human'), (r) => r.papers), animal = d3.sum(rs.filter((r) => r.design === 'Animal'), (r) => r.papers); return {label, n: human + animal, human, animal, cells: 0}; };
+    const animal = d3.sum(hydagg.filter((r) => r.tested_in === 'Animals'), (r) => r.papers), cells = d3.sum(hydagg.filter((r) => r.tested_in !== 'Animals'), (r) => r.papers);
+    return [row('PNI (limb + plexus)', tx.filter((r) => r.group === 'PNI')), row('Facial nerve', tx.filter((r) => r.group === 'Facial')), row('Other nerve injury / neuropathy', tx.filter((r) => r.group === 'Other neuropathy')),
+      row('Brain + spinal cord stimulation (CNS)', tx.filter((r) => r.site === 'Brain' || r.site === 'Spinal cord / roots')),
+      {label: 'Hydrogel and implant stimulators', n: animal + cells, human: 0, animal, cells}];
+  }});
+dash.draw('stackHumanAnimal', (el) => PE.stack(el, 'humanAnimal', [['human', 'Human studies', 'var(--nr-navy,#2a3990)'], ['animal', 'Animal studies', '#bf9000'], ['cells', 'Lab cells only', 'var(--cds-chart-muted)']]));
+function tblH(tbody, src, cols) {
+  const d = dash.data(src);
+  tbody.replaceChildren();
+  if (d.status !== 'ok') return;
+  (d.data || []).forEach((r) => {
+    const tr = document.createElement('tr');
+    cols.forEach((c) => {
+      const td = document.createElement('td');
+      if (c === 'pmid') { const a = document.createElement('a'); a.className = 'pe-link'; a.href = 'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(r.pmid) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.pmid; td.appendChild(a); }
+      else td.textContent = r[c] === null || r[c] === undefined ? '' : String(r[c]);
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+dash.draw('tblHyd', (tb) => tblH(tb, 'hydall', ['pmid', 'hydrogel', 'power', 'model', 'gap_mm', 'muscle', 'autograft_claim', 'material', 'year', 'title']));
+
+})();</script>
+<script>(function(){
+dash.calc('treeHA', {title: 'Human vs animal papers per branch', description: 'For each tree branch, papers where stimulation is the treatment, split into human and animal studies.',
+  inputs: ['treecounts'], fn: (rows) => rows.map((r) => ({label: r.label, node: r.node, n: (r.human || 0) + (r.animal || 0), human: r.human || 0, animal: r.animal || 0}))});
+dash.calc('treePurpose', {title: 'Purpose of human studies per branch', description: 'For branches with human studies, how many are about pain, recovery or something else.',
+  inputs: ['treecounts'], fn: (rows) => rows.filter((r) => r.pain !== null && r.pain !== undefined).map((r) => ({label: r.label, node: r.node, n: r.pain + r.recovery + r.other, pain: r.pain, recovery: r.recovery, other: r.other}))});
+dash.draw('stackTreeHA', (el) => PE.stack(el, 'treeHA', [['human', 'Human studies', 'var(--nr-navy,#2a3990)'], ['animal', 'Animal studies', '#bf9000']]));
+dash.draw('stackTreePurpose', (el) => PE.stack(el, 'treePurpose', [['pain', 'Pain', 'var(--nr-rasp,#d23369)'], ['recovery', 'Recovery', 'var(--nr-navy,#2a3990)'], ['other', 'Other', 'var(--cds-chart-muted)']]));
+
+window.selectTreeNode = function (id) {
+  window.TREE_SEL = id;
+  document.querySelectorAll('.tr-node').forEach((x) => x.setAttribute('aria-pressed', x.dataset.node === id ? 'true' : 'false'));
+  dash.draw('nodeDetail');
+  dash.draw('ladder');
+  document.querySelectorAll('#node-detail').forEach((d) => { try { d.scrollIntoView({behavior: 'smooth', block: 'nearest'}); } catch (e) {} });
+};
+dash.draw('ladder', (el) => {
+  const d = dash.data('tree');
+  if (PE.fail(el, d.status)) return;
+  el.replaceChildren();
+  [[1, 'Lab cells', 'cells in a dish'], [2, 'Animals', 'rats, rabbits, pigs'], [3, 'Human trials', 'tested in people'], [4, 'Standard care', 'routine for regrowth']].forEach(([s, name, sub]) => {
+    const col = document.createElement('div'); col.className = 'tl-col';
+    const h = document.createElement('h4'); h.textContent = name; const sp = document.createElement('span'); sp.textContent = sub; h.appendChild(sp); col.appendChild(h);
+    (d.data || []).filter((r) => Number(r.stage) === s).forEach((r) => {
+      const b = document.createElement('button'); b.type = 'button';
+      b.className = 'tl-chip' + (r.in_clinic && r.in_clinic !== 'No' ? ' clinic' : '') + (r.id === window.TREE_SEL ? ' focus' : '');
+      b.dataset.source = 'tree'; b.dataset.field = 'short'; b.dataset.where = 'id=' + encodeURIComponent(r.id);
+      b.textContent = r.short;
+      b.title = r.in_clinic && r.in_clinic !== 'No' ? 'In clinic: ' + r.in_clinic : '';
+      b.onclick = () => window.selectTreeNode(r.id);
+      col.appendChild(b);
+    });
+    if (s === 4 && !col.querySelector('.tl-chip')) { const p = document.createElement('p'); p.className = 'pe-err'; p.textContent = 'No branch is standard care for nerve regrowth yet.'; col.appendChild(p); }
+    el.appendChild(col);
+  });
+});
+dash.draw('durChart', (el) => {
+  const d = dash.data('treedur');
+  if (PE.fail(el, d.status)) return;
+  const rows = d.data || [];
+  el.replaceChildren();
+  const W = Math.max(280, el.clientWidth || 600), rowH = 50, top = 26, H = top + rows.length * rowH + 6, pad = 8;
+  const x = d3.scaleLog().domain([0.1, 5 * 8760]).range([pad, W - pad]).clamp(true);
+  const svg = d3.select(el).append('svg').attr('viewBox', '0 0 ' + W + ' ' + H).attr('role', 'img')
+    .attr('aria-label', rows.map((r) => r.label + ': ' + r.ev_label).join('; '));
+  const ticks = [[1 / 6, '10 min'], [1, '1 h'], [24, '1 day'], [168, '1 wk'], [720, '1 mo'], [8760, '1 yr'], [5 * 8760, '5 yr']];
+  const g = svg.append('g');
+  ticks.forEach(([v, t]) => {
+    g.append('line').attr('x1', x(v)).attr('x2', x(v)).attr('y1', top - 6).attr('y2', H).attr('style', 'stroke:var(--cds-chart-grid);stroke-width:1');
+    const tx = g.append('text').attr('class', 'tick').attr('x', x(v)).attr('y', top - 10).attr('text-anchor', v === 0.1 ? 'start' : v >= 5 * 8760 ? 'end' : 'middle').attr('style', 'fill:var(--nr-muted);font-size:11px').text(t);
+  });
+  const tip = document.createElement('div'); tip.className = 'pe-dottip';
+  const show = (e, txt) => { const b = el.getBoundingClientRect(); tip.textContent = txt; tip.style.left = Math.min(Math.max(0, e.clientX - b.left + 8), b.width - 200) + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px'; tip.classList.add('on'); };
+  rows.forEach((r, i) => {
+    const y = top + i * rowH;
+    svg.append('text').attr('class', 'lab').attr('x', pad).attr('y', y + 13).attr('style', 'font-weight:700;fill:var(--nr-head)').text(r.label + ' · board: ' + r.board_term);
+    const bb = svg.append('rect').attr('x', x(r.board_min_h)).attr('y', y + 18).attr('width', Math.max(3, x(r.board_max_h) - x(r.board_min_h))).attr('height', 12).attr('rx', 3).attr('style', 'fill:var(--nr-head);opacity:.22');
+    bb.on('pointerenter', (e) => show(e, r.label + ' · board guess ' + r.board_term)).on('pointerleave', () => tip.classList.remove('on'));
+    let endX = x(r.board_max_h);
+    if (r.ev_min_h !== null && r.ev_min_h !== undefined) {
+      const a = x(r.ev_min_h), b = x(r.ev_max_h);
+      const mk = b - a < 6 ? svg.append('circle').attr('cx', a).attr('cy', y + 24).attr('r', 6) : svg.append('rect').attr('x', a).attr('y', y + 19).attr('width', b - a).attr('height', 10).attr('rx', 3);
+      mk.attr('style', 'fill:var(--nr-rasp,#d23369)').on('pointerenter', (e) => show(e, r.label + ': ' + r.ev_label + (r.pmids ? ' (PubMed ' + r.pmids + ')' : ''))).on('pointerleave', () => tip.classList.remove('on'));
+      endX = Math.max(endX, b);
+    }
+    const t = svg.append('text').attr('class', 'ev').attr('y', y + 44).attr('style', 'fill:var(--nr-muted);font-size:11px').text(r.ev_label);
+    const evx = r.ev_min_h !== null && r.ev_min_h !== undefined ? x(r.ev_min_h) : x(r.board_min_h);
+    t.attr('x', pad);
+    const len = t.node().getComputedTextLength ? t.node().getComputedTextLength() : 0;
+    t.attr('x', Math.max(pad, Math.min(evx, W - pad - len)));
+  });
+  el.appendChild(tip);
+});
+
+})();</script>
+
+</div>
+<footer class="site-foot">Data: PubMed (2010–2026), Mayo Clinic Connect posts and hand-checked case reports, coded by keyword rules and by hand. Animal results may not apply to people. Snapshot from December 2026.</footer>
+</body></html>

@@ -1,0 +1,899 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PNI Case Trends</title><meta name="description" content="Peripheral nerve injury case trends: PubMed case reports, patient voices and a muscle-preservation lens.">
+<link rel="icon" href="../assets/img/motif.svg">
+<link rel="stylesheet" href="../assets/site.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.9.0/d3.min.js"></script>
+<script>window.DASH_SOURCES={"bulk_cases": "data/bulk_cases.json", "bulk_series": "data/bulk_series.json", "cases": "data/cases.json", "cohorts": "data/cohorts.json", "muscle": "data/muscle.json", "trends": "data/trends.json", "voices": "data/voices.json"};window.DASH_PARAMS={};</script>
+<script src="../assets/dash.js"></script>
+</head><body>
+<nav class="site-nav" aria-label="Site"><a class="brand" href="../">Nerve Regrowth Explorers</a><a href="../pni-trends/" aria-current="page">PNI case trends</a><a href="../pni-estim/">Electrical stimulation</a></nav>
+<div id="dash-root">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Roboto:ital,wght@0,400;0,700;1,400&display=swap');
+.pe-wrap{font-family:var(--font-anthropic-sans);color:var(--color-fg);max-width:1100px}
+.pe-title{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0 0 var(--cds-gap-sm)}
+.pe-lede{color:var(--color-fg-muted);font-size:var(--cds-font-size-body);margin:0 0 var(--cds-gap-lg);max-width:70ch;line-height:1.5}
+.pe-tabs{display:flex;flex-wrap:wrap;gap:var(--cds-gap-xs);border-bottom:1px solid var(--color-border-line);margin-bottom:var(--cds-gap-lg)}
+.pe-tab{background:none;border:0;border-bottom:2px solid transparent;padding:var(--cds-pad-sm) var(--cds-pad-md);font:inherit;font-size:var(--cds-font-size-body);color:var(--color-fg-muted);cursor:pointer}
+.pe-tab[aria-selected="true"]{color:var(--color-fg);border-bottom-color:var(--color-fg);font-weight:var(--cds-font-weight-medium)}
+.pe-sec h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.pe-sec h3{font-size:var(--cds-font-size-body);font-weight:var(--cds-font-weight-medium);margin:0 0 var(--cds-gap-xs)}
+.pe-note{color:var(--color-fg-muted);font-size:var(--cds-font-size-body);margin:0 0 var(--cds-gap-md);max-width:75ch;line-height:1.5}
+.pe-caveat{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);border-left:3px solid var(--color-warn);padding:var(--cds-pad-xs) var(--cds-pad-sm);margin:0 0 var(--cds-gap-md)}
+.pe-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.pe-card{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg)}
+.pe-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg)}
+.pe-stat .pe-big{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);font-variant-numeric:tabular-nums;display:block;min-height:1.2em}
+.pe-stat .pe-lab{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pe-bars{min-height:120px}
+.pe-bar{display:grid;grid-template-columns:minmax(90px,38%) 1fr auto;align-items:center;gap:var(--cds-gap-sm);margin:6px 0;font-size:var(--cds-font-size-caption)}
+.pe-bar-l{color:var(--color-fg-muted);overflow-wrap:anywhere}
+.pe-bar-t{height:14px;background:transparent;position:relative}
+.pe-bar-f{height:100%;border-radius:0 4px 4px 0;min-width:2px}
+.pe-bar-v{font-variant-numeric:tabular-nums;color:var(--color-fg);min-width:3.5em;text-align:right}
+.pe-key{display:flex;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);margin-bottom:var(--cds-gap-sm)}
+.pe-sw{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.pe-group{margin-bottom:var(--cds-gap-md)}
+.pe-trends{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg);min-height:200px}
+.pe-trend h3{margin-bottom:var(--cds-gap-sm)}
+.pe-trend p{margin:0 0 var(--cds-gap-sm);line-height:1.5;font-size:var(--cds-font-size-body)}
+.pe-pill{display:inline-block;font-size:var(--cds-font-size-caption);padding:2px 8px;border-radius:999px;border:1px solid var(--color-border-line);margin-bottom:var(--cds-gap-sm)}
+.pe-pill.strong{border-color:var(--color-ok);color:var(--color-ok)}
+.pe-pill.moderate{border-color:var(--color-warn);color:var(--color-warn)}
+.pe-pill.weak{border-color:var(--color-bad);color:var(--color-bad)}
+.pe-trend details{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pe-trend details summary{cursor:pointer;color:var(--color-fg)}
+.pe-trend details p{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pe-raw{margin:0 0 var(--cds-gap-lg)}
+.pe-raw>summary{cursor:pointer;font-size:var(--cds-font-size-body);color:var(--color-fg);padding:var(--cds-pad-sm) 0}
+.pe-tablewrap{overflow:auto;max-height:480px;border:1px solid var(--color-border-line);border-radius:var(--cds-radius)}
+.pe-table{border-collapse:collapse;font-size:var(--cds-font-size-caption);width:100%}
+.pe-table th,.pe-table td{text-align:left;vertical-align:top;padding:6px 10px;border-bottom:1px solid var(--color-border-line)}
+.pe-table th{position:sticky;top:0;background:var(--color-panel);font-weight:var(--cds-font-weight-medium)}
+.pe-table td{min-width:80px}
+.pe-filters{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center;margin-bottom:var(--cds-gap-md)}
+.pe-filters label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
+.pe-people{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:var(--cds-gap-md);margin-bottom:var(--cds-gap-lg);min-height:120px}
+.pe-person dl{margin:0;font-size:var(--cds-font-size-caption)}
+.pe-person dt{color:var(--color-fg-muted);margin-top:6px}
+.pe-person dd{margin:0}
+.pe-err{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
+.pe-link{color:var(--color-fg)}
+@media print{.pe-sec{display:block !important}.pe-tabs{display:none}.pe-tablewrap{max-height:none}}
+/* Nerve Regrowth design system */
+.pe-wrap{--nr-navy:#2a3990;--nr-head:#2a3990;--nr-rasp:#d23369;--nr-ink:#434343;--nr-alt:#f9fafc;--nr-card:#ffffff;--nr-border:#e2e8f0;--nr-muted:#737373;--nr-font:Roboto,Arial,sans-serif}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pe-wrap{--nr-head:#8a9bf0;--nr-rasp:#f06292;--nr-ink:#eef0f8;--nr-alt:#0f1330;--nr-card:#181d42;--nr-border:#2c3366;--nr-muted:#a7b0cf}}
+:root[data-theme="dark"] .pe-wrap{--nr-head:#8a9bf0;--nr-rasp:#f06292;--nr-ink:#eef0f8;--nr-alt:#0f1330;--nr-card:#181d42;--nr-border:#2c3366;--nr-muted:#a7b0cf}
+.pe-wrap{font-family:var(--nr-font);color:var(--nr-ink);background:var(--nr-alt);border-radius:20px;overflow:hidden;padding:0 0 40px;position:relative}
+.pe-hero{position:relative;background:var(--nr-navy);overflow:hidden;padding:48px 40px 40px;margin-bottom:24px}
+.pe-hero img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.35;pointer-events:none}
+.pe-hero>*{position:relative}
+.pe-wrap .pe-title{font-family:var(--nr-font);font-weight:400;font-size:clamp(28px,4vw,44px);line-height:1.15;color:#fff;margin:0 0 16px;max-width:22ch}
+.pe-wrap .pe-lede{color:#fff;opacity:.92;font-size:17px;line-height:1.45;max-width:68ch;margin:0}
+.pe-wrap .pe-tabs,.pe-wrap .pe-sec{margin-left:40px;margin-right:40px}
+.pe-wrap .pe-tabs{border-bottom:1px solid var(--nr-border)}
+.pe-wrap .pe-tab{font-family:var(--nr-font);color:var(--nr-muted);font-size:15px}
+.pe-wrap .pe-tab[aria-selected="true"]{color:var(--nr-head);border-bottom-color:var(--nr-rasp);font-weight:700}
+.pe-wrap .pe-sec h2{font-family:var(--nr-font);font-weight:400;font-size:32px;line-height:1.15;color:var(--nr-head);margin:8px 0 10px}
+.pe-wrap .pe-sec h3{font-family:var(--nr-font);font-weight:700;color:var(--nr-head);font-size:15px;line-height:1.3}
+.pe-wrap .pe-sec>h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin:24px 0 10px}
+.pe-wrap .pe-note{color:var(--nr-ink)}
+.pe-wrap #papers-takeaway,.pe-wrap .pe-takeaway{color:var(--nr-rasp);font-size:18px;line-height:1.4}
+.pe-wrap .pe-card{background:var(--nr-card);border:1.1px solid var(--nr-border);border-radius:10px;box-shadow:none}
+.pe-wrap .pe-stat .pe-big{font-family:var(--nr-font);font-weight:400;color:var(--nr-head);font-size:36px}
+.pe-wrap .pe-trend h3::before{content:"\25CF  ";color:var(--nr-rasp)}
+.pe-wrap .pe-trend details summary{color:var(--nr-head)}
+.pe-wrap .pe-raw>summary{color:var(--nr-head)}
+.pe-wrap .pe-tablewrap{background:var(--nr-card);border-color:var(--nr-border);border-radius:10px}
+.pe-wrap .pe-table th{background:var(--nr-card);color:var(--nr-head)}
+.pe-wrap .pe-table td{color:var(--nr-ink)}
+.pe-wrap .pe-link{color:var(--nr-head)}
+.pe-foot{position:absolute;left:0;right:0;bottom:0;height:26px;background:var(--nr-navy)}
+.pe-motif{position:absolute;right:0;bottom:26px;width:156px;height:auto;pointer-events:none}
+@media (max-width:640px){.pe-hero{padding:32px 16px 28px}.pe-wrap .pe-tabs,.pe-wrap .pe-sec{margin-left:16px;margin-right:16px}.pe-motif{width:96px}}
+@media print{.pe-wrap{background:#fff}}
+</style>
+<style>
+.va{max-width:820px;margin:0 auto}
+.va .pe-hero{border-radius:0}
+.va-num{display:block;font-size:clamp(56px,9vw,88px);line-height:1;color:#fff;font-weight:400;margin:8px 0 12px;font-variant-numeric:tabular-nums}
+.va-num.dash-skeleton{min-height:88px;min-width:3ch}
+.va-sec{margin:0 40px 40px}
+.va-sec h2{font-family:var(--nr-font);font-weight:400;font-size:clamp(22px,3vw,28px);line-height:1.2;color:var(--nr-head);margin:0 0 8px}
+.va-sec .pe-note{margin-bottom:14px}
+.va-cite{font-family:Arial,"Helvetica Neue",sans-serif;font-size:13px;color:var(--nr-muted);margin:10px 0 0}
+.va-cite i{font-style:italic}
+.va-take{color:var(--nr-rasp);font-size:20px;line-height:1.4;margin:0 40px 40px;max-width:60ch}
+.va-tl{min-height:190px}
+.va-tl svg{display:block;width:100%;height:auto;overflow:visible}
+.va-tl text{font-family:var(--nr-font);font-size:13px;fill:var(--nr-ink)}
+.va-tl .tick{fill:var(--nr-muted);font-size:12px}
+.va-more{margin:0 40px 48px}
+.va-more>summary{cursor:pointer;color:var(--nr-head);font-size:16px;padding:8px 0}
+.va-more h3{margin:20px 0 10px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--nr-head)}
+@media (max-width:640px){.va-sec,.va-take,.va-more{margin-left:16px;margin-right:16px}}
+</style>
+<style>.pe-wrap{--nr-band:#f7d9e3}@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .pe-wrap{--nr-band:#4a1f33}}:root[data-theme="dark"] .pe-wrap{--nr-band:#4a1f33}</style>
+<style>
+.db{}
+.db-bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:0 40px 20px;padding:12px 16px;background:var(--nr-card);border:1.1px solid var(--nr-border);border-radius:10px}
+.db-bar label{font-size:13px;color:var(--nr-muted)}
+.db-bar .db-hint{font-size:13px;color:var(--nr-muted);margin-left:auto}
+.db-sec{margin:0 40px 28px}
+.db-sec>h2{font-family:var(--nr-font);font-weight:400;font-size:24px;color:var(--nr-head);margin:0 0 4px}
+.db-sec>.pe-note{margin:0 0 12px}
+.db-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+.db-kpis .pe-stat{padding:14px 16px}
+.db-kpis .pe-big{font-size:32px}
+.db-kpis .pe-stat.hl .pe-big{color:var(--nr-rasp)}
+.db-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px}
+.db-charts .pe-card h3{margin-bottom:4px}
+.db-charts .pe-note{font-size:13px;margin-bottom:10px}
+.db-cite{font-family:Arial,"Helvetica Neue",sans-serif;font-size:12px;color:var(--nr-muted);margin:8px 0 0}
+.db-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.db-two h3{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--nr-head);margin:0 0 10px}
+.db-two .pe-trends{grid-template-columns:1fr;gap:10px}
+.db-raw .pe-raw{margin-bottom:8px}
+@media (max-width:640px){.db-bar,.db-sec{margin-left:16px;margin-right:16px}}
+</style>
+<style>
+.pe-view{display:flex;gap:4px;justify-content:flex-end;padding:12px 16px;background:var(--nr-navy)}
+.pe-view button{font:inherit;font-family:var(--nr-font);font-size:14px;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 16px;cursor:pointer}
+.pe-view button[aria-pressed="true"]{background:#fff;color:#2a3990;border-color:#fff;font-weight:700}
+.pe-view+.pe-v>.pe-hero,.pe-v>.pe-hero{margin-top:0}
+.va-story{max-width:820px;margin:0 auto}
+@media print{.pe-view{display:none}.pe-v{display:block !important}.pe-v+.pe-v{break-before:page}}
+</style>
+<style>
+.pe-dots{position:relative;display:flex;flex-direction:column;gap:14px;min-height:150px}
+.pe-dotgrid{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:10px;max-width:420px}
+.pe-dot{aspect-ratio:1;border-radius:50%;background:var(--cds-chart-muted);forced-color-adjust:none;cursor:default}
+.pe-dotkey{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:var(--cds-font-size-caption);color:var(--nr-ink)}
+.pe-dotkey i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle;forced-color-adjust:none}
+.pe-dottip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:6px;padding:4px 8px;font-size:var(--cds-font-size-caption);color:var(--color-fg);max-width:260px;opacity:0;z-index:2}
+.pe-dottip.on{opacity:1}
+@media (forced-colors: active){.pe-dot,.pe-dotkey i{background:CanvasText !important}}
+</style>
+<style>
+.pe-pie{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
+.pe-pie svg{width:150px;height:150px;flex:none}
+.pe-piekey{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px;font-size:var(--cds-font-size-caption);flex:1;min-width:160px}
+.pe-piekey li{display:grid;grid-template-columns:12px 1fr auto 3.2em;gap:8px;align-items:center}
+.pe-piekey i{width:10px;height:10px;border-radius:50%;forced-color-adjust:none}
+.pe-piekey b{font-variant-numeric:tabular-nums;color:var(--nr-ink)}
+.pe-piekey em{font-style:normal;color:var(--nr-muted);text-align:right;font-variant-numeric:tabular-nums}
+.pe-pies{position:relative;min-height:150px}
+@media (forced-colors: active){.pe-piekey i{background:CanvasText !important}}
+</style>
+<style>
+.pe-stack{position:relative;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.pe-srow{display:grid;grid-template-columns:minmax(90px,38%) 1fr;gap:10px;align-items:center}
+.pe-slab{font-size:var(--cds-font-size-caption);color:var(--nr-ink);line-height:1.25}
+.pe-strack{display:flex;align-items:center;gap:6px;min-width:0}
+.pe-sbar{display:flex;height:20px;border-radius:4px;overflow:hidden;min-width:4px}
+.pe-sseg{display:flex;align-items:center;justify-content:center;min-width:2px;forced-color-adjust:none}
+.pe-sseg b{font-size:11px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums}
+.pe-sn{font-size:11px;color:var(--nr-muted);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pe-legend-o{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:var(--cds-font-size-caption);margin:0 0 8px}
+.pe-legend-o i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle;forced-color-adjust:none}
+@media (forced-colors: active){.pe-sseg,.pe-legend-o i{background:CanvasText !important}}
+</style>
+<div class="pe-wrap db">
+  <nav class="pe-view" aria-label="View">
+    <button type="button" data-view="story" aria-pressed="true">Story</button>
+    <button type="button" data-view="explore" aria-pressed="false">Dashboard</button>
+  </nav>
+<div class="pe-v" id="story">
+<div class="va-story">
+  <header class="pe-hero"><img src="../assets/img/hero.webp" alt="">
+    <h1 class="pe-title">Papers Rarely Report What Happens to the Muscle</h1>
+    <p class="pe-lede" data-read lang="en">Of <b data-draw="vaCases" data-source="paper_stats" data-field="cases" data-row="0">—</b> published case reports on peripheral nerve injury, only</p>
+    <span class="va-num dash-skeleton" data-draw="vaAtrophyN" data-source="paper_stats"></span>
+    <p class="pe-lede" data-read lang="en">say whether the muscle shrank (<b data-draw="vaAtrophyPct" data-source="paper_stats" data-field="atrophy_share" data-row="0">—</b>). After a nerve injury, the muscle gets no signal from its nerve for about 12 months, and a muscle without a signal shrinks.</p>
+  </header>
+
+  <section class="va-sec" id="story-wait">
+    <h2>The muscle goes about 12 months without a nerve signal</h2>
+    <p class="pe-note">Nerves regrow about 1 mm a day. In the hand-checked cases, surgery came a median <b data-draw="vaMonths" data-source="case_stats" data-field="median_months" data-row="0">—</b> months after injury; the regrowing nerve then needs months more to reach the muscle. After 12 to 18 months without a signal, the muscle may not recover at all.</p>
+    <div class="va-tl dash-skeleton" data-draw="vaTimeline" data-source="case_stats"></div>
+    <p class="va-cite">Oberlin transfer series, <i>J Clin Med</i>, 2026 · Gupta et al., 2021 · Cases tab (93 hand-checked rows)</p>
+  </section>
+
+  <section class="va-sec" id="story-record">
+    <h2>Papers rarely say how many months passed before treatment, or whether the muscle shrank</h2>
+    <p class="pe-note">Share of case-report abstracts that mention each detail at all. Auto-coded by keyword rules; spot checks suggest about 7 in 10 rows are right.</p>
+    <div class="pe-card"><div class="pe-bars dash-skeleton" data-draw="barRecord" data-source="paper_record"></div></div>
+    <p class="va-cite">PubMed case reports, 2010–2026 (auto-coded)</p>
+  </section>
+
+  <section class="va-sec" id="story-distance">
+    <h2>The longer the regrowth distance, the rarer full recovery</h2>
+    <p class="pe-note">Nerves near the spine, hip or shoulder (brachial plexus, sciatic and others) sit furthest from their muscles. Only papers that state an outcome count.</p>
+    <div class="pe-card"><div class="pe-key"><span><span class="pe-sw" data-draw="swFull"></span>Full recovery</span><span><span class="pe-sw" data-draw="swPoor"></span>Poor or lasting problems</span></div><div class="pe-bars dash-skeleton" data-draw="barDistance" data-source="paper_distance"></div></div>
+    <p class="va-cite">PubMed case reports, 2010–2026 (auto-coded)</p>
+  </section>
+
+  <section class="va-sec" id="story-voices">
+    <h2>Patients talk about pain and being told to wait it out; 1 mentions their muscle shrinking</h2>
+    <p class="pe-note">People posting on Mayo Clinic Connect who raise each theme. They describe the muscle problem as weakness or foot drop, not as the muscle getting smaller.</p>
+    <div class="pe-card"><div class="pe-dots dash-skeleton" data-draw="dotPeople" data-source="voices"></div></div>
+    <p class="va-cite">Mayo Clinic Connect, 20 public threads (self-selected; use for themes, not rates)</p>
+  </section>
+
+  <p class="va-take">Our opening: measure and protect the muscle in the ~12 months before its nerve grows back.</p>
+
+  <details class="va-more" id="all-patterns"><summary>All 19 patterns from the sheet</summary>
+    <h3>For keeping the muscle alive</h3>
+    <div class="pe-trends dash-skeleton" data-draw="lensCards" data-source="muscle"></div>
+    <h3>What the data sources show</h3>
+    <div class="pe-trends dash-skeleton" data-draw="trendCards" data-source="trends"></div>
+  </details>
+
+  </div>
+  </div>
+    <div class="pe-v" id="explore" hidden>
+  <header class="pe-hero"><img src="../assets/img/hero.webp" alt="">
+    <h1 class="pe-title">What PNI Injuries Have in Common</h1>
+    <p class="pe-lede" data-read lang="en">Peripheral nerve injury from four sources: 783 published case reports and 591 case series from PubMed (2010–2026, sorted by keyword rules), 93 case studies we read and coded by hand, 17 large studies (up to 1.2 million patients each), and 31 patients describing their injuries on Mayo Clinic Connect.</p>
+  </header>
+
+  <div class="db-bar" id="filters">
+    <label for="f-cat">Cause</label>
+    <select id="f-cat" class="dash-select" data-draw="fCat" aria-label="Cause" data-source="bulk_cases"></select>
+    <label for="f-nerve">Nerve</label>
+    <select id="f-nerve" class="dash-select" data-draw="fNerve" aria-label="Nerve" data-source="bulk_cases"></select>
+    <span class="db-hint">Filters change the published-paper numbers and charts.</span>
+  </div>
+
+  <section class="db-sec" id="kpi-papers">
+    <h2>Published case reports</h2>
+    <p class="pe-note">783 PubMed case reports, 2010–2026, sorted by keyword rules (about 7 in 10 rows right on spot checks).</p>
+    <div class="db-kpis">
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="pCases" data-source="paper_stats" data-field="cases" data-row="0">—</span><span class="pe-lab">case reports</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="pMale" data-source="paper_stats" data-field="male_share" data-row="0">—</span><span class="pe-lab">men, where sex is stated</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="pAge" data-source="paper_stats" data-field="median_age" data-row="0">—</span><span class="pe-lab">typical age (median)</span></div>
+      <div class="pe-card pe-stat hl"><span class="pe-big" data-draw="pAtrophy" data-source="paper_stats" data-field="atrophy_share" data-row="0">—</span><span class="pe-lab">say whether the muscle shrank</span></div>
+      <div class="pe-card pe-stat hl"><span class="pe-big" data-draw="pTiming" data-source="paper_stats" data-field="timing_share" data-row="0">—</span><span class="pe-lab">say how many months passed before treatment</span></div>
+    </div>
+  </section>
+
+  <section class="db-sec" id="kpi-other">
+    <h2>Other sources</h2>
+    <div class="db-kpis">
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="pSeries" data-source="series_stats" data-field="patients" data-row="0">—</span><span class="pe-lab">patients across <span data-draw="pSeriesN" data-source="series_stats" data-field="papers" data-row="0">—</span> case series and studies</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="cRows" data-source="case_stats" data-field="rows" data-row="0">—</span><span class="pe-lab">hand-checked case rows</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="cMonths" data-source="case_stats" data-field="median_months" data-row="0">—</span><span class="pe-lab">months from injury to surgery (median, hand-checked)</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="vPeople" data-source="voice_stats" data-field="people" data-row="0">—</span><span class="pe-lab">patients posting online</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="vSurg" data-source="voice_stats" data-field="surgical" data-row="0">—</span><span class="pe-lab">of them hurt during surgery or a procedure</span></div>
+    </div>
+  </section>
+
+  <section class="db-sec" id="charts">
+    <h2>What the data shows</h2>
+    <div class="db-charts">
+      <div class="pe-card" id="chart-record"><h3>Which details case reports include</h3><p class="pe-note">Share of abstracts that mention each detail at all.</p><div class="pe-bars dash-skeleton" data-draw="barRecord" data-source="paper_record"></div><p class="db-cite">PubMed case reports (auto-coded)</p></div>
+      <div class="pe-card" id="chart-distance"><h3>Full recovery is rarer near the spine, hip or shoulder</h3><p class="pe-note">Brachial plexus, sciatic and other nerves far from their muscles vs nerves further down the limb. Only papers that state an outcome count.</p><div class="pe-key"><span><span class="pe-sw" data-draw="swFull"></span>Full recovery</span><span><span class="pe-sw" data-draw="swPoor"></span>Poor or lasting problems</span></div><div class="pe-bars dash-skeleton" data-draw="barDistance" data-source="paper_distance"></div><p class="db-cite">PubMed case reports (auto-coded)</p></div>
+      <div class="pe-card" id="chart-cause"><h3>How the injury happened</h3><div class="pe-pies dash-skeleton" data-draw="pieCause" data-source="paper_cat"></div><p class="db-cite">PubMed case reports (auto-coded)</p></div>
+      <div class="pe-card" id="chart-nerve"><h3>Which nerves come up most</h3><div class="pe-bars dash-skeleton" data-draw="barNerve" data-source="paper_nerves"></div><p class="db-cite">PubMed case reports (auto-coded)</p></div>
+      <div class="pe-card" id="chart-themes"><h3>What patients talk about</h3><p class="pe-note">People raising each theme. Only 1 mentions their muscle getting smaller; the rest describe weakness or foot drop.</p><div class="pe-bars dash-skeleton" data-draw="barThemes" data-source="voice_themes"></div><p class="db-cite">Mayo Clinic Connect, 20 public threads (themes, not rates)</p></div>
+      <div class="pe-card" id="chart-dots"><h3>31 patients, one dot each</h3><p class="pe-note">Each dot is one person posting on Mayo Clinic Connect. Hover a dot to see their main problem.</p><div class="pe-dots dash-skeleton" data-draw="dotPeople" data-source="voices"></div><p class="db-cite">Mayo Clinic Connect, 20 public threads (themes, not rates)</p></div>
+      <div class="pe-card" id="chart-casecat"><h3>How hand-checked cases happened</h3><div class="pe-pies dash-skeleton" data-draw="pieCaseCat" data-source="case_cat"></div><p class="db-cite">Cases tab (hand-checked)</p></div>
+      <div class="pe-card" id="chart-injury"><h3>How the nerve was hurt</h3><p class="pe-note">Stretch injuries (mostly brachial plexus after crashes) lead; clean cuts come second.</p><div class="pe-pies dash-skeleton" data-draw="pieInjury" data-source="case_injury"></div><p class="db-cite">Cases tab (hand-checked), coded from each abstract</p></div>
+      <div class="pe-card" id="chart-fiber"><h3>What kind of nerve was hit</h3><p class="pe-note">Motor nerves move muscle, sensory nerves carry feeling, mixed nerves do both. A muscle is at stake whenever motor fibers are cut.</p><div class="pe-pies dash-skeleton" data-draw="pieFiber" data-source="case_fiber"></div><p class="db-cite">Cases tab (hand-checked), coded from nerve anatomy</p></div>
+      <div class="pe-card" id="chart-problem"><h3>What problem the case report describes</h3><div class="pe-pies dash-skeleton" data-draw="pieProblem" data-source="case_problem"></div><p class="db-cite">Cases tab (hand-checked)</p></div>
+    </div>
+  </section>
+
+  <section class="db-sec" id="outcomes">
+    <h2>What was tried, and how patients did</h2>
+    <p class="pe-note">Treatments and outcomes coded by hand from each case report. "Good" means strong function back (for example strength 4 of 5, or back to work or sport); "Partial" means some return with lasting problems.</p>
+    <div class="db-kpis">
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="oStated" data-source="case_outcome_stats" data-field="stated" data-row="0">—</span><span class="pe-lab">of <span data-draw="oRows" data-source="case_outcome_stats" data-field="rows" data-row="0">—</span> cases say how the patient ended up</span></div>
+      <div class="pe-card pe-stat hl"><span class="pe-big" data-draw="oGood" data-source="case_outcome_stats" data-field="good_share" data-row="0">—</span><span class="pe-lab">of those reached full or good recovery</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="oStim" data-source="case_outcome_stats" data-field="stim" data-row="0">—</span><span class="pe-lab">cases used electrical stimulation</span></div>
+      <div class="pe-card pe-stat"><span class="pe-big" data-draw="oPt" data-source="case_outcome_stats" data-field="pt" data-row="0">—</span><span class="pe-lab">cases mention PT or rehab</span></div>
+    </div>
+    <div class="db-charts" style="margin-top:12px">
+      <div class="pe-card" id="chart-tx"><h3>Outcome by main treatment (93 hand-checked cases)</h3><p class="pe-note">Bar length = number of cases. Hover a segment for details.</p><div class="pe-legend-o"><span><i style="background:var(--nr-navy,#2a3990)"></i>Full</span><span><i style="background:#7e91c9"></i>Good</span><span><i style="background:#bf9000"></i>Partial</span><span><i style="background:var(--nr-rasp,#d23369)"></i>None</span><span><i style="background:var(--cds-chart-muted)"></i>Not stated</span></div><div class="pe-stack dash-skeleton" data-draw="stackTx" data-source="case_tx_outcome"></div><p class="db-cite">Cases tab, columns Q–U</p></div>
+      <div class="pe-card" id="chart-bulk-tx"><h3>Outcome by technique (783 published case reports)</h3><p class="pe-note">Share of reports with each outcome, among reports that state one. Coded by keyword rules (about 7 in 10 right); a report can mention several techniques. "Stimulation" may include nerve testing.</p><div class="pe-legend-o"><span><i style="background:var(--nr-navy,#2a3990)"></i>Full</span><span><i style="background:#7e91c9"></i>Partial or good</span><span><i style="background:var(--nr-rasp,#d23369)"></i>Poor or lasting</span></div><div class="pe-stack dash-skeleton" data-draw="stackBulk" data-source="bulk_tx_outcome"></div><p class="db-cite">PubMed case reports (auto-coded), techniques with 5+ reports</p></div>
+      <div class="pe-card" id="chart-support"><h3>When stimulation or rehab was used</h3><p class="pe-note">Few case reports mention either, and most of those don't say how the patient ended up.</p><div class="pe-stack dash-skeleton" data-draw="stackSupport" data-source="case_support"></div><p class="db-cite">Cases tab (hand-checked)</p></div>
+      <div class="pe-card" id="chart-outcome"><h3>How patients ended up</h3><div class="pe-pies dash-skeleton" data-draw="pieOutcome" data-source="case_outcome"></div><p class="db-cite">Cases tab (hand-checked)</p></div>
+      <div class="pe-card" id="chart-measure"><h3>How recovery was judged</h3><p class="pe-note">Papers judge success differently, which makes them hard to compare.</p><div class="pe-pies dash-skeleton" data-draw="pieMeasure" data-source="case_measure"></div><p class="db-cite">Cases tab (hand-checked)</p></div>
+    </div>
+  </section>
+
+  <section class="db-sec" id="patterns">
+    <h2>All 19 patterns from the sheet</h2>
+    <p class="pe-note">Open a card for the evidence.</p>
+    <div class="db-two">
+      <div><h3>For keeping the muscle alive</h3><div class="pe-trends dash-skeleton" data-draw="lensCards" data-source="muscle"></div></div>
+      <div><h3>What each data source shows</h3><div class="pe-trends dash-skeleton" data-draw="trendCards" data-source="trends"></div></div>
+    </div>
+  </section>
+
+  <section class="db-sec db-raw" id="raw">
+    <h2>Source details</h2>
+    <details class="pe-raw"><summary>Patient stories (31 people)</summary>
+      <div class="pe-filters"><label for="f-theme">Show people who</label>
+      <select id="f-theme" class="dash-select" aria-label="Theme">
+        <option value="">(everyone)</option>
+        <option value="Told to wait">were told to wait it out</option>
+        <option value="Nothing more to do">were told nothing more can be done</option>
+        <option value="Dx delayed/missed">had a late or missed diagnosis</option>
+        <option value="Pain main burden">say pain is their main problem</option>
+        <option value="Work/mental health">lost work or struggled with mental health</option>
+        <option value="Muscle wasting">mentioned their muscle shrinking</option>
+      </select></div>
+      <div class="pe-people dash-skeleton" data-draw="voiceCards" data-source="voices"></div>
+    </details>
+    <details class="pe-raw"><summary>Big studies (17)</summary><div class="pe-grid dash-skeleton" data-draw="cohortCards" data-source="cohorts"></div></details>
+    <details class="pe-raw"><summary>Raw data: case reports, filtered (first 150)</summary><div class="pe-tablewrap"><table class="pe-table" data-source="paper_rows" data-row-key="row"><thead><tr><th data-field="PMID">PMID</th><th data-field="Year">Year</th><th data-field="Age">Age</th><th data-field="Sex">Sex</th><th data-field="Nerve">Nerve</th><th data-field="Category">Cause</th><th data-field="Mechanism">How</th><th data-field="Outcome">Outcome</th></tr></thead><tbody data-draw="paperTable"></tbody></table></div></details>
+    <details class="pe-raw"><summary>Raw data: case series and studies</summary><div class="pe-tablewrap"><table class="pe-table" data-source="series_rows" data-row-key="row"><thead><tr><th data-field="PMID">PMID</th><th data-field="Year">Year</th><th data-field="Title">Title (start)</th><th data-field="Patients">Patients</th><th data-field="Nerve">Nerve</th><th data-field="Category">Cause</th></tr></thead><tbody data-draw="seriesTable"></tbody></table></div></details>
+    <details class="pe-raw"><summary>Raw data: hand-checked cases</summary><div class="pe-tablewrap"><table class="pe-table" data-source="cases" data-row-key="Pt"><thead><tr><th data-field="Pt">Pt</th><th data-field="Age">Age</th><th data-field="Sex">Sex</th><th data-field="Mechanism">Mechanism</th><th data-field="Nerve / injury">Nerve / injury</th><th data-field="Months to surgery">Months to surgery</th><th data-field="Final motor">Final motor</th><th data-field="Category">Category</th><th data-field="Delay / notes">Delay / notes</th><th data-field="Fiber type">Fiber type</th><th data-field="What the nerve supplies">What the nerve supplies</th><th data-field="Problem reported">Problem reported</th><th data-field="Injury type">Injury type</th><th data-field="Main treatment">Main treatment</th><th data-field="Stimulation used?">Stimulation used?</th><th data-field="PT / rehab used?">PT / rehab used?</th><th data-field="Outcome">Outcome</th><th data-field="Outcome measured as">Outcome measured as</th></tr></thead><tbody data-draw="caseTable"></tbody></table></div></details>
+    <details class="pe-raw"><summary>Raw data: patient posts</summary><div class="pe-tablewrap"><table class="pe-table" data-source="voices" data-row-key="ID"><thead><tr><th data-field="ID">ID</th><th data-field="Mechanism">Mechanism</th><th data-field="Nerve">Nerve</th><th data-field="Category">Category</th><th data-field="Months since injury">Months since injury</th><th data-field="What they were told">What they were told</th><th data-field="Main burden">Main burden</th><th data-field="Status when posting">Status when posting</th></tr></thead><tbody data-draw="voiceTable"></tbody></table></div></details>
+    <details class="pe-raw"><summary>Raw data: big studies</summary><div class="pe-tablewrap"><table class="pe-table" data-source="cohorts" data-row-key="Study"><thead><tr><th data-field="Study">Study</th><th data-field="n">n</th><th data-field="Who / mechanism / nerves">Who / mechanism / nerves</th><th data-field="Timing finding">Timing finding</th><th data-field="Outcome finding">Outcome finding</th></tr></thead><tbody data-draw="cohortTable"></tbody></table></div></details>
+    <details class="pe-raw"><summary>Raw data: patterns</summary><div class="pe-tablewrap"><table class="pe-table" data-source="muscle" data-row-key="Trend"><thead><tr><th data-field="Trend">Trend</th><th data-field="What it means for the muscle">What it means for the muscle</th><th data-field="Evidence">Evidence</th><th data-field="Confidence">Confidence</th><th data-field="Ask clinicians">Ask clinicians</th></tr></thead><tbody data-draw="lensTable"></tbody></table></div><div class="pe-tablewrap" style="margin-top:8px"><table class="pe-table" data-source="trends" data-row-key="Trend"><thead><tr><th data-field="Trend">Trend</th><th data-field="What the evidence shows">What the evidence shows</th><th data-field="Sources">Sources</th></tr></thead><tbody data-draw="trendTable"></tbody></table></div></details>
+  </section>
+
+    </div>
+  <img class="pe-motif" src="../assets/img/motif.svg" alt=""><div class="pe-foot"></div>
+</div>
+<script>(function(){
+
+
+
+dash.calc('paper_rows', {title: 'Case reports, filtered', description: 'Case-report rows that match the chosen cause and nerve, with their PubMed id.', inputs: ['bulk_cases'], fn: (cases) => {
+  const p = dash.params();
+  return cases.map((r, i) => ({row: i + 1, PMID: String(r.PMID ?? ''), Year: r.Year, Age: r.Age, Sex: r.Sex, Nerve: r.Nerve, Category: r.Category, Mechanism: r.Mechanism, Outcome: r.Outcome}))
+    .filter((r) => (!p.cat || r.Category === p.cat) && (!p.nerve || r.Nerve === p.nerve));
+}});
+
+dash.calc('paper_stats', {title: 'Case-report summary', description: 'Counts, shares and median age for the filtered case reports.', inputs: ['bulk_cases'], fn: (cases) => {
+  const p = dash.params();
+  const rows = cases.filter((r) => (!p.cat || r.Category === p.cat) && (!p.nerve || r.Nerve === p.nerve));
+  const n = rows.length;
+  const sexed = rows.filter((r) => r.Sex === 'M' || r.Sex === 'F');
+  const realAges = rows.filter((r) => r.Age !== null && r.Age !== '' && !Number.isNaN(Number(r.Age))).map((r) => Number(r.Age)).sort((a, b) => a - b);
+  const median = realAges.length ? (realAges.length % 2 ? realAges[(realAges.length - 1) / 2] : (realAges[realAges.length / 2 - 1] + realAges[realAges.length / 2]) / 2) : null;
+  const share = (k) => n ? rows.filter(k).length / n : null;
+  return [{
+    cases: n,
+    male_share: sexed.length ? sexed.filter((r) => r.Sex === 'M').length / sexed.length : null,
+    median_age: median,
+    outcome_share: share((r) => r.Outcome !== null && r.Outcome !== ''),
+    age_share: share((r) => r.Age !== null && r.Age !== ''),
+    timing_share: share((r) => r['Delay (mo)'] !== null && r['Delay (mo)'] !== ''),
+    atrophy_share: share((r) => r['Atrophy mentioned'] === true),
+    dx_share: share((r) => r['Late dx mentioned'] === true)
+  }];
+}});
+
+dash.calc('paper_record', {title: 'What case reports record', description: 'Share of the filtered case reports that state each thing.', inputs: ['paper_stats'], fn: (stats) => {
+  const s = stats[0] || {};
+  return [
+    {item: 'Outcome', share: s.outcome_share},
+    {item: 'Patient age', share: s.age_share},
+    {item: 'Late or missed diagnosis', share: s.dx_share},
+    {item: 'Months before treatment', share: s.timing_share},
+    {item: 'Whether the muscle shrank', share: s.atrophy_share}
+  ];
+}});
+
+dash.calc('paper_cat', {title: 'Case reports by cause', description: 'Number of filtered case reports by cause of injury.', inputs: ['bulk_cases'], fn: (cases) => {
+  const p = dash.params();
+  const m = new Map();
+  cases.filter((r) => !p.nerve || r.Nerve === p.nerve).forEach((r) => { if (r.Category) m.set(r.Category, (m.get(r.Category) || 0) + 1); });
+  return Array.from(m, ([category, cases]) => ({category, cases})).sort((a, b) => b.cases - a.cases);
+}});
+
+dash.calc('paper_nerves', {title: 'Case reports by nerve', description: 'The eight nerves named most often in the filtered case reports.', inputs: ['bulk_cases'], fn: (cases) => {
+  const p = dash.params();
+  const m = new Map();
+  cases.filter((r) => (!p.cat || r.Category === p.cat) && r.Nerve && r.Nerve !== 'Other/unspecified').forEach((r) => m.set(r.Nerve, (m.get(r.Nerve) || 0) + 1));
+  return Array.from(m, ([nerve, cases]) => ({nerve, cases})).sort((a, b) => b.cases - a.cases).slice(0, 8);
+}});
+
+dash.calc('paper_distance', {title: 'Outcome by injury level', description: 'Full-recovery and poor-outcome shares for injuries to nerves near the spine, hip or shoulder vs further down the limb, among case reports that state an outcome.', inputs: ['bulk_cases'], fn: (cases) => {
+  const p = dash.params();
+  const far = ['Brachial plexus', 'Sciatic', 'Lumbosacral plexus', 'Femoral', 'Axillary', 'Musculocutaneous', 'Spinal accessory', 'Suprascapular'];
+  const near = ['Digital', 'Median', 'Ulnar', 'Radial', 'Peroneal', 'Tibial', 'Posterior interosseous', 'Anterior interosseous', 'Sural'];
+  const sum = (group, list) => {
+    const rows = cases.filter((r) => (!p.cat || r.Category === p.cat) && list.includes(r.Nerve) && r.Outcome);
+    const n = rows.length;
+    return {group, stated: n, full: n ? rows.filter((r) => r.Outcome === 'Full').length / n : null, poor: n ? rows.filter((r) => r.Outcome === 'Poor/persistent').length / n : null};
+  };
+  return [sum('Near spine, hip or shoulder', far), sum('Further down the limb', near)];
+}});
+
+dash.calc('series_rows', {title: 'Case series and studies', description: 'Case-series rows with their PubMed id.', inputs: ['bulk_series'], fn: (series) => series.map((r, i) => ({row: i + 1, PMID: String(r.PMID ?? ''), Year: r.Year, Title: r.Title, Patients: r.Patients, Nerve: r.Nerve, Category: r.Category}))});
+
+dash.calc('series_stats', {title: 'Case-series summary', description: 'Number of case series and studies and the patients they cover (where a count was found).', inputs: ['bulk_series'], fn: (series) => [{papers: series.length, patients: series.reduce((s, r) => s + (Number(r.Patients) || 0), 0)}]});
+
+dash.calc('voice_themes', {title: 'Patient themes', description: 'How many forum posters raise each theme (ticked boxes on the Patient voices tab).', inputs: ['voices'], fn: (voices) => {
+  const themes = [['Pain main burden', 'Pain is their main problem'], ['Told to wait', 'Told to wait it out'], ['Nothing more to do', 'Told nothing more can be done'], ['Work/mental health', 'Lost work or mental health hit'], ['Dx delayed/missed', 'Late or missed diagnosis'], ['Muscle wasting', 'Mentioned their muscle shrinking']];
+  const on = (v) => v === true || v === 'TRUE';
+  return themes.map(([col, theme]) => ({theme, people: voices.filter((r) => r.ID && on(r[col])).length})).sort((a, b) => b.people - a.people);
+}});
+
+dash.calc('voice_stats', {title: 'Patient summary', description: 'Number of forum posters coded, and how many were hurt in surgery vs accidents.', inputs: ['voices'], fn: (voices) => {
+  const v = voices.filter((r) => r.ID);
+  return [{people: v.length, surgical: v.filter((r) => r.Category === 'Iatrogenic').length, trauma: v.filter((r) => r.Category === 'Trauma').length}];
+}});
+
+dash.calc('case_fiber', {title: 'Hand-checked cases by nerve fiber type', description: 'Rows by whether the damaged nerve is motor, sensory or mixed (coded from nerve anatomy).', inputs: ['cases'], fn: (cases) => {
+  const order = ['Motor', 'Mostly motor', 'Mixed', 'Mostly sensory', 'Sensory'];
+  const m = new Map(order.map((k) => [k, 0]));
+  cases.filter((r) => r.Pt && r['Fiber type']).forEach((r) => m.set(r['Fiber type'], (m.get(r['Fiber type']) || 0) + 1));
+  return Array.from(m, ([type, rows]) => ({type, rows})).filter((r) => r.rows > 0);
+}});
+dash.calc('case_injury', {title: 'Hand-checked cases by injury type', description: 'Rows by how the nerve was hurt (cut, crush, stretch, compression, trapped, injection).', inputs: ['cases'], fn: (cases) => {
+  const m = new Map();
+  cases.filter((r) => r.Pt && r['Injury type']).forEach((r) => m.set(r['Injury type'], (m.get(r['Injury type']) || 0) + 1));
+  return Array.from(m, ([type, rows]) => ({type, rows})).sort((a, b) => (a.type === 'Not clear') - (b.type === 'Not clear') || b.rows - a.rows);
+}});
+dash.calc('case_problem', {title: 'Hand-checked cases by problem reported', description: 'Rows by the main problem the case report describes.', inputs: ['cases'], fn: (cases) => {
+  const m = new Map();
+  cases.filter((r) => r.Pt && r['Problem reported']).forEach((r) => m.set(r['Problem reported'], (m.get(r['Problem reported']) || 0) + 1));
+  return Array.from(m, ([type, rows]) => ({type, rows})).sort((a, b) => (a.type === 'Not stated') - (b.type === 'Not stated') || b.rows - a.rows);
+}});
+const OUTK = [['Full recovery', 'full'], ['Good', 'good'], ['Partial', 'partial'], ['No recovery', 'none'], ['Not stated', 'ns']];
+function outcomeRows(list, keyFn){
+  const m = new Map();
+  list.forEach((r) => { const k = keyFn(r); if (!k) return; if (!m.has(k)) m.set(k, {label: k, full: 0, good: 0, partial: 0, none: 0, ns: 0, n: 0});
+    const o = m.get(k), hit = OUTK.find((x) => x[0] === r.Outcome); o[hit ? hit[1] : 'ns']++; o.n++; });
+  return Array.from(m.values());
+}
+dash.calc('case_tx_outcome', {title: 'Outcome by main treatment', description: 'Hand-checked case rows by main treatment, split by outcome.', inputs: ['cases'], fn: (cases) =>
+  outcomeRows(cases.filter((r) => r.Pt), (r) => r['Main treatment']).sort((a, b) => (a.label === 'Not stated') - (b.label === 'Not stated') || b.n - a.n)});
+dash.calc('case_support', {title: 'Outcome when stimulation or rehab was used', description: 'Hand-checked rows that mention electrical stimulation or PT/rehab, split by outcome.', inputs: ['cases'], fn: (cases) => {
+  const c = cases.filter((r) => r.Pt);
+  return [...outcomeRows(c.filter((r) => r['Stimulation used?'] === 'Yes'), () => 'Electrical stimulation used'),
+          ...outcomeRows(c.filter((r) => r['PT / rehab used?'] === 'Yes'), () => 'PT / rehab used')];
+}});
+dash.calc('case_outcome', {title: 'Outcome of hand-checked cases', description: 'Rows by final outcome.', inputs: ['cases'], fn: (cases) => {
+  return OUTK.map(([type]) => ({type, rows: cases.filter((r) => r.Pt && r.Outcome === type).length})).filter((r) => r.rows > 0);
+}});
+dash.calc('case_measure', {title: 'How outcome was measured', description: 'Rows by what the case report used to judge recovery.', inputs: ['cases'], fn: (cases) => {
+  const m = new Map(); cases.filter((r) => r.Pt && r['Outcome measured as']).forEach((r) => m.set(r['Outcome measured as'], (m.get(r['Outcome measured as']) || 0) + 1));
+  return Array.from(m, ([type, rows]) => ({type, rows})).sort((a, b) => (a.type === 'Not stated') - (b.type === 'Not stated') || b.rows - a.rows);
+}});
+dash.calc('case_outcome_stats', {title: 'Outcome summary', description: 'Counts for the outcome tiles.', inputs: ['cases'], fn: (cases) => {
+  const c = cases.filter((r) => r.Pt), stated = c.filter((r) => r.Outcome && r.Outcome !== 'Not stated');
+  const good = stated.filter((r) => r.Outcome === 'Full recovery' || r.Outcome === 'Good').length;
+  return [{rows: c.length, stated: stated.length, good_share: stated.length ? good / stated.length : null,
+    stim: c.filter((r) => r['Stimulation used?'] === 'Yes').length, pt: c.filter((r) => r['PT / rehab used?'] === 'Yes').length}];
+}});
+dash.calc('bulk_tx_outcome', {title: 'Outcome by technique, 783 case reports', description: 'Auto-coded case reports with an outcome stated, by each technique mentioned (a report can mention several).', inputs: ['bulk_cases'], fn: (rows) => {
+  const map = {Full: 'full', 'Partial/good': 'good', 'Poor/persistent': 'none'}, m = new Map();
+  rows.filter((r) => r.Outcome && r.Treatment).forEach((r) => String(r.Treatment).split('+').forEach((t) => {
+    const k = t === 'Stimulation mentioned' ? 'Stimulation mentioned' : t;
+    if (!m.has(k)) m.set(k, {label: k, full: 0, good: 0, none: 0, n: 0}); const o = m.get(k); o[map[r.Outcome]]++; o.n++; }));
+  return Array.from(m.values()).filter((o) => o.n >= 5).sort((a, b) => b.n - a.n);
+}});
+dash.calc('case_cat', {title: 'Hand-checked cases by cause', description: 'Number of hand-checked case rows by cause.', inputs: ['cases'], fn: (cases) => {
+  const m = new Map();
+  cases.filter((r) => r.Pt && r.Category).forEach((r) => m.set(r.Category, (m.get(r.Category) || 0) + 1));
+  return Array.from(m, ([category, rows]) => ({category, rows})).sort((a, b) => b.rows - a.rows);
+}});
+
+dash.calc('case_stats', {title: 'Hand-checked case summary', description: 'Number of case rows and the median months from injury to surgery where stated.', inputs: ['cases'], fn: (cases) => {
+  const rows = cases.filter((r) => r.Pt);
+  const m = rows.map((r) => r['Months to surgery']).filter((v) => v !== null && v !== '' && !Number.isNaN(Number(v))).map(Number).sort((a, b) => a - b);
+  const med = m.length ? (m.length % 2 ? m[(m.length - 1) / 2] : (m[m.length / 2 - 1] + m[m.length / 2]) / 2) : null;
+  return [{rows: rows.length, median_months: med}];
+}});
+
+
+
+})();</script>
+<script>(function(){
+
+
+window.PE = (function () {
+  const pct = d3.format('.0%');
+  const num = d3.format(',');
+  function fail(el, st) {
+    if (st === 'loading') { el.classList.add('dash-skeleton'); el.replaceChildren(); return true; }
+    if (st !== 'ok') { el.classList.remove('dash-skeleton'); const p = document.createElement('p'); p.className = 'pe-err'; p.textContent = st === 'error' ? "This part couldn't load from the sheet." : 'Waiting for access to the sheet.'; el.replaceChildren(p); return true; }
+    el.classList.remove('dash-skeleton');
+    return false;
+  }
+  function bars(el, src, labelKey, valueKey, fmt, colorIdx) {
+    const d = dash.data(src);
+    if (fail(el, d.status)) return;
+    const rows = d.data || [];
+    const max = d3.max(rows, (r) => Number(r[valueKey]) || 0) || 1;
+    el.replaceChildren();
+    rows.forEach((r, i) => {
+      const v = Number(r[valueKey]);
+      const row = document.createElement('div'); row.className = 'pe-bar';
+      const l = document.createElement('div'); l.className = 'pe-bar-l'; l.textContent = r[labelKey];
+      const t = document.createElement('div'); t.className = 'pe-bar-t';
+      const f = document.createElement('div'); f.className = 'pe-bar-f';
+      f.style.width = (Number.isFinite(v) ? Math.max(0, v) / max * 100 : 0) + '%';
+      f.style.background = dash.colors[colorIdx || 0];
+      t.appendChild(f);
+      const s = document.createElement('span'); s.className = 'pe-bar-v';
+      s.textContent = Number.isFinite(v) && r[valueKey] !== null ? fmt(v) : '—';
+      s.dataset.source = src; s.dataset.field = valueKey; s.dataset.row = String(i);
+      row.append(l, t, s); el.appendChild(row);
+    });
+  }
+  function stat(el, src, field, fmt) {
+    const d = dash.data(src);
+    if (d.status !== 'ok') { el.textContent = '—'; return; }
+    const v = d.data && d.data[0] ? d.data[0][field] : null;
+    el.textContent = v === null || v === undefined || Number.isNaN(Number(v)) ? '—' : fmt(Number(v));
+  }
+  function linkOf(text) {
+    const s = String(text || '');
+    if (/^https?:\/\//.test(s)) return s;
+    const m = /\((https?:\/\/[^)\s]+)\)/.exec(s);
+    return m ? m[1] : null;
+  }
+  function cellText(v) {
+    if (v === null || v === undefined) return '';
+    if (v === true) return 'Yes';
+    if (v === false) return '';
+    return String(v);
+  }
+  function table(tbody, src, cols, keyCol, limit) {
+    const d = dash.data(src);
+    tbody.replaceChildren();
+    if (d.status !== 'ok') return;
+    (d.data || []).filter((r) => r[keyCol] !== null && r[keyCol] !== '').slice(0, limit || 5000).forEach((r) => {
+      const tr = document.createElement('tr');
+      cols.forEach((c) => {
+        const td = document.createElement('td');
+        if (c === 'PMID' && r.PMID) {
+          const a = document.createElement('a'); a.className = 'pe-link'; a.href = 'https://pubmed.ncbi.nlm.nih.gov/' + encodeURIComponent(r.PMID) + '/'; a.target = '_blank'; a.rel = 'noopener'; a.textContent = r.PMID; td.appendChild(a);
+        } else td.textContent = cellText(r[c]);
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+  }
+  return {pct, num, fail, bars, stat, linkOf, cellText, table, theme: ''};
+})();
+
+
+document.querySelectorAll('#f-theme').forEach(function (sel) {
+  sel.addEventListener('change', function () { PE.theme = sel.value; dash.draw('voiceCards'); });
+});
+window.addEventListener('beforeprint', function () { document.querySelectorAll('.db-raw details').forEach((d) => { if (!d.querySelector('table')) d.open = true; }); });
+
+
+function peView(id) {
+  const views = document.querySelectorAll('.pe-v');
+  if (!Array.from(views).some((v) => v.id === id)) return;
+  views.forEach((v) => { v.hidden = v.id !== id; });
+  document.querySelectorAll('.pe-view button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.view === id ? 'true' : 'false'));
+}
+document.querySelectorAll('.pe-view button').forEach(function (b) {
+  b.addEventListener('click', function () { peView(b.dataset.view); dash.setLink(b.dataset.view); });
+});
+if (location.hash) peView(location.hash.slice(1));
+let peViews = null;
+window.addEventListener('beforeprint', function () { if (peViews === null) { peViews = Array.from(document.querySelectorAll('.pe-v')).map((v) => v.hidden); document.querySelectorAll('.pe-v').forEach((v) => { v.hidden = false; }); } });
+window.addEventListener('afterprint', function () { if (peViews) { document.querySelectorAll('.pe-v').forEach((v, i) => { v.hidden = peViews[i]; }); peViews = null; } });
+
+
+})();</script>
+<script>(function(){
+
+
+// Lens
+dash.draw('lensCards', function (el) {
+  const d = dash.data('muscle');
+  if (PE.fail(el, d.status)) return;
+  el.replaceChildren();
+  (d.data || []).filter((r) => r.Trend).forEach((r) => {
+    const card = document.createElement('article'); card.className = 'pe-card pe-trend';
+    const h = document.createElement('h3'); h.textContent = String(r.Trend).replace(/^\d+\.\s*/, '');
+    const conf = String(r.Confidence || '');
+    const pill = document.createElement('span'); pill.className = 'pe-pill ' + (/^strong/i.test(conf) ? 'strong' : /^moderate/i.test(conf) ? 'moderate' : /^weak/i.test(conf) ? 'weak' : '');
+    pill.textContent = conf;
+    const m = document.createElement('p'); m.textContent = r['What it means for the muscle'] || '';
+    const det = document.createElement('details');
+    const sum = document.createElement('summary'); sum.textContent = 'Evidence and what to ask';
+    const ev = document.createElement('p'); ev.textContent = r.Evidence || '';
+    const q = document.createElement('p'); q.textContent = r['Ask clinicians'] ? 'Ask clinicians: ' + r['Ask clinicians'] : '';
+    det.append(sum, ev, q);
+    card.append(h, pill, m, det);
+    el.appendChild(card);
+  });
+});
+dash.draw('trendCards', function (el) {
+  const d = dash.data('trends');
+  if (PE.fail(el, d.status)) return;
+  el.replaceChildren();
+  (d.data || []).filter((r) => r.Trend).forEach((r) => {
+    const card = document.createElement('article'); card.className = 'pe-card pe-trend';
+    const h = document.createElement('h3'); h.textContent = String(r.Trend).replace(/^\d+\.\s*/, '');
+    const det = document.createElement('details');
+    const sum = document.createElement('summary'); sum.textContent = 'What the evidence shows';
+    const ev = document.createElement('p'); ev.textContent = r['What the evidence shows'] || '';
+    const src = document.createElement('p'); src.textContent = r.Sources ? 'Sources: ' + r.Sources : '';
+    det.append(sum, ev, src);
+    card.append(h, det);
+    el.appendChild(card);
+  });
+});
+dash.draw('trendTable', (tb) => PE.table(tb, 'trends', ['Trend', 'What the evidence shows', 'Sources'], 'Trend'));
+dash.draw('lensTable', (tb) => PE.table(tb, 'muscle', ['Trend', 'What it means for the muscle', 'Evidence', 'Confidence', 'Ask clinicians'], 'Trend'));
+
+// Papers filters
+dash.draw('fCat', function (sel) {
+  const d = dash.data('bulk_cases');
+  const cats = d.status === 'ok' ? Array.from(new Set(d.data.map((r) => r.Category).filter(Boolean))).sort() : [];
+  sel.replaceChildren(new Option('All causes', ''), ...cats.map((c) => new Option(c === 'Iatrogenic' ? 'Iatrogenic (caused by a procedure)' : c, c)));
+  sel.value = dash.params().cat || '';
+  sel.onchange = () => dash.setParams({cat: sel.value || null});
+});
+dash.draw('fNerve', function (sel) {
+  const d = dash.data('bulk_cases');
+  const ns = d.status === 'ok' ? Array.from(new Set(d.data.map((r) => r.Nerve).filter(Boolean))).sort() : [];
+  sel.replaceChildren(new Option('All nerves', ''), ...ns.map((c) => new Option(c, c)));
+  sel.value = dash.params().nerve || '';
+  sel.onchange = () => dash.setParams({nerve: sel.value || null});
+});
+dash.draw('pCases', (el) => PE.stat(el, 'paper_stats', 'cases', PE.num));
+dash.draw('pMale', (el) => PE.stat(el, 'paper_stats', 'male_share', PE.pct));
+dash.draw('pAge', (el) => PE.stat(el, 'paper_stats', 'median_age', d3.format('.0f')));
+dash.draw('pTiming', (el) => PE.stat(el, 'paper_stats', 'timing_share', PE.pct));
+dash.draw('pAtrophy', (el) => PE.stat(el, 'paper_stats', 'atrophy_share', PE.pct));
+dash.draw('pSeries', (el) => PE.stat(el, 'series_stats', 'patients', d3.format('.3s')));
+dash.draw('pSeriesN', (el) => PE.stat(el, 'series_stats', 'papers', PE.num));
+dash.draw('barCause', (el) => PE.bars(el, 'paper_cat', 'category', 'cases', PE.num, 0));
+dash.draw('barNerve', (el) => PE.bars(el, 'paper_nerves', 'nerve', 'cases', PE.num, 0));
+dash.draw('barRecord', (el) => PE.bars(el, 'paper_record', 'item', 'share', PE.pct, 0));
+dash.draw('swFull', (el) => { el.style.background = dash.colors[0]; });
+dash.draw('swPoor', (el) => { el.style.background = dash.colors[1]; });
+dash.draw('barDistance', function (el) {
+  const d = dash.data('paper_distance');
+  if (PE.fail(el, d.status)) return;
+  el.replaceChildren();
+  (d.data || []).forEach((r, i) => {
+    const g = document.createElement('div'); g.className = 'pe-group';
+    const h = document.createElement('div'); h.className = 'pe-bar-l'; h.textContent = r.group + ' (' + r.stated + ' papers)';
+    g.appendChild(h);
+    [['full', 'Full recovery', 0], ['poor', 'Poor or lasting problems', 1]].forEach(([k, label, c]) => {
+      const row = document.createElement('div'); row.className = 'pe-bar';
+      const l = document.createElement('div'); l.className = 'pe-bar-l'; l.textContent = label;
+      const t = document.createElement('div'); t.className = 'pe-bar-t';
+      const f = document.createElement('div'); f.className = 'pe-bar-f';
+      const v = Number(r[k]);
+      f.style.width = (Number.isFinite(v) ? v * 100 / 0.5 : 0) + '%';
+      f.style.background = dash.colors[c];
+      t.appendChild(f);
+      const s = document.createElement('span'); s.className = 'pe-bar-v'; s.textContent = r[k] === null ? '—' : PE.pct(v);
+      s.dataset.source = 'paper_distance'; s.dataset.field = k; s.dataset.row = String(i);
+      row.append(l, t, s); g.appendChild(row);
+    });
+    el.appendChild(g);
+  });
+});
+dash.draw('paperTable', (tb) => PE.table(tb, 'paper_rows', ['PMID', 'Year', 'Age', 'Sex', 'Nerve', 'Category', 'Mechanism', 'Outcome'], 'row', 150));
+dash.draw('seriesTable', (tb) => PE.table(tb, 'series_rows', ['PMID', 'Year', 'Title', 'Patients', 'Nerve', 'Category'], 'row'));
+
+// Voices
+dash.draw('vPeople', (el) => PE.stat(el, 'voice_stats', 'people', PE.num));
+dash.draw('vSurg', (el) => PE.stat(el, 'voice_stats', 'surgical', PE.num));
+dash.draw('vTrauma', (el) => PE.stat(el, 'voice_stats', 'trauma', PE.num));
+dash.draw('barThemes', (el) => PE.bars(el, 'voice_themes', 'theme', 'people', PE.num, 1));
+dash.draw('voiceCards', function (el) {
+  const d = dash.data('voices');
+  if (PE.fail(el, d.status)) return;
+  const on = (v) => v === true || v === 'TRUE';
+  const rows = (d.data || []).filter((r) => r.ID && (!PE.theme || on(r[PE.theme])));
+  el.replaceChildren();
+  if (!rows.length) { const p = document.createElement('p'); p.className = 'pe-err'; p.textContent = 'Nobody matches this filter.'; el.appendChild(p); return; }
+  rows.forEach((r) => {
+    const card = document.createElement('article'); card.className = 'pe-card pe-person';
+    const h = document.createElement('h3');
+    const cat = r.Category === 'Iatrogenic' ? 'hurt during a procedure' : r.Category === 'Trauma' ? 'accident or injury' : 'cause not stated';
+    h.textContent = r.ID + ' · ' + cat;
+    const dl = document.createElement('dl');
+    [['What happened', r.Mechanism], ['Nerve', r.Nerve], ['Months since injury', r['Months since injury']], ['What they were told', r['What they were told']], ['Main problem', r['Main burden']], ['Where they are now', r['Status when posting']]].forEach(([k, v]) => {
+      if (v === null || v === undefined || v === '' || v === 'Not described') return;
+      const dt = document.createElement('dt'); dt.textContent = k;
+      const dd = document.createElement('dd'); dd.textContent = String(v);
+      dl.append(dt, dd);
+    });
+    card.append(h, dl);
+    const url = PE.linkOf(r.Thread);
+    if (url) { const a = document.createElement('a'); a.className = 'pe-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Read the thread'; card.appendChild(a); }
+    el.appendChild(card);
+  });
+});
+dash.draw('voiceTable', (tb) => PE.table(tb, 'voices', ['ID', 'Mechanism', 'Nerve', 'Category', 'Months since injury', 'What they were told', 'Main burden', 'Status when posting'], 'ID'));
+
+// Studies
+dash.draw('cohortCards', function (el) {
+  const d = dash.data('cohorts');
+  if (PE.fail(el, d.status)) return;
+  el.replaceChildren();
+  (d.data || []).filter((r) => r.Study).forEach((r) => {
+    const card = document.createElement('article'); card.className = 'pe-card';
+    const h = document.createElement('h3'); h.textContent = r.Study;
+    card.appendChild(h);
+    if (r.n !== null && r.n !== '') { const n = document.createElement('p'); n.className = 'pe-note'; n.textContent = (Number.isFinite(Number(r.n)) ? PE.num(Number(r.n)) : r.n) + ' patients or injuries'; card.appendChild(n); }
+    [['Timing', r['Timing finding']], ['Outcome', r['Outcome finding']]].forEach(([k, v]) => {
+      if (!v || /^Not reported/.test(v)) return;
+      const p = document.createElement('p'); p.className = 'pe-note'; const b = document.createElement('b'); b.textContent = k + ': '; p.append(b, document.createTextNode(v)); card.appendChild(p);
+    });
+    const url = PE.linkOf(r.Link);
+    if (url) { const a = document.createElement('a'); a.className = 'pe-link'; a.href = url; a.target = '_blank'; a.rel = 'noopener'; a.textContent = 'Open the paper'; card.appendChild(a); }
+    el.appendChild(card);
+  });
+});
+dash.draw('cohortTable', (tb) => PE.table(tb, 'cohorts', ['Study', 'n', 'Who / mechanism / nerves', 'Timing finding', 'Outcome finding'], 'Study'));
+dash.draw('cRows', (el) => PE.stat(el, 'case_stats', 'rows', PE.num));
+dash.draw('cMonths', (el) => PE.stat(el, 'case_stats', 'median_months', d3.format('.1f')));
+dash.draw('barCaseCat', (el) => PE.bars(el, 'case_cat', 'category', 'rows', PE.num, 2));
+dash.draw('caseTable', (tb) => PE.table(tb, 'cases', ['Pt', 'Age', 'Sex', 'Mechanism', 'Nerve / injury', 'Months to surgery', 'Final motor', 'Category', 'Delay / notes', 'Fiber type', 'What the nerve supplies', 'Problem reported', 'Injury type', 'Main treatment', 'Stimulation used?', 'PT / rehab used?', 'Outcome', 'Outcome measured as'], 'Pt'));
+
+dash.draw('hCases', (el) => PE.stat(el, 'paper_stats', 'cases', PE.num));
+dash.draw('hAtrophy', (el) => PE.stat(el, 'paper_stats', 'atrophy_share', PE.pct));
+dash.draw('hTiming', (el) => PE.stat(el, 'paper_stats', 'timing_share', PE.pct));
+
+
+// Fixed references for the timeline (months)
+const VA_REACH = 12, VA_CLOSE = 18;
+dash.draw('vaCases', (el) => PE.stat(el, 'paper_stats', 'cases', PE.num));
+dash.draw('vaAtrophyPct', (el) => PE.stat(el, 'paper_stats', 'atrophy_share', PE.pct));
+dash.draw('vaMonths', (el) => PE.stat(el, 'case_stats', 'median_months', d3.format('.1f')));
+dash.draw('vaAtrophyN', function (el) {
+  const d = dash.data('paper_stats');
+  if (d.status === 'loading') { el.classList.add('dash-skeleton'); el.textContent = ''; return; }
+  el.classList.remove('dash-skeleton');
+  const s = d.status === 'ok' && d.data && d.data[0];
+  el.textContent = s && s.atrophy_share !== null ? PE.num(Math.round(s.atrophy_share * s.cases)) : '—';
+});
+dash.draw('vaTimeline', function (el) {
+  const d = dash.data('case_stats');
+  if (PE.fail(el, d.status)) return;
+  const surg = d.data && d.data[0] ? Number(d.data[0].median_months) : NaN;
+  const W = Math.max(300, el.clientWidth || 700), H = 180, L = 24, R = 24, y = 80;
+  const x = (m) => L + m / VA_CLOSE * (W - L - R);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 ' + W + ' ' + H); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', 'Timeline in months: injury at 0, surgery at a median ' + (Number.isFinite(surg) ? surg.toFixed(1) : 'unknown') + ' months, nerve reaches muscle around ' + VA_REACH + ' months, muscle may not recover after ' + VA_CLOSE + ' months.');
+  const add = (tag, at, txt) => { const n = document.createElementNS(NS, tag); Object.entries(at).forEach(([k, v]) => n.setAttribute(k, v)); if (txt !== undefined) n.textContent = txt; svg.appendChild(n); return n; };
+  add('rect', {x: x(VA_REACH), y: y - 11, width: x(VA_CLOSE) - x(VA_REACH) + 6, height: 22, rx: 11, style: 'fill:var(--nr-band,#f7d9e3)'});
+  add('line', {x1: x(0), y1: y, x2: x(VA_CLOSE), y2: y, style: 'stroke:var(--nr-head);stroke-width:1.5'});
+  [0, 6, 12, 18].forEach((m) => add('text', {x: x(m), y: y + 50, 'text-anchor': m === 0 ? 'start' : m === 18 ? 'end' : 'middle', class: 'tick'}, m + ' mo'));
+  const nodes = [
+    {m: 0, c: '#b9261f', r: 11, lab: 'Injury', up: true, anchor: 'start'},
+    {m: surg, c: '#7e91c9', r: 8, lab: 'Surgery (median ' + (Number.isFinite(surg) ? surg.toFixed(1) : '?') + ' mo)', up: false, anchor: 'middle'},
+    {m: VA_REACH, c: 'var(--nr-head)', r: 10, lab: 'Nerve reaches muscle (~' + VA_REACH + ' mo)', up: true, anchor: 'middle'},
+    {m: VA_CLOSE, c: '#9c254d', r: 8, lab: 'Muscle may not recover', up: false, anchor: 'end'}
+  ].filter((n) => Number.isFinite(n.m));
+  nodes.forEach((n) => {
+    add('circle', {cx: x(n.m), cy: y, r: n.r, style: 'fill:' + n.c});
+    const t = add('text', {x: x(n.m), y: n.up ? y - 22 : y + 30, 'text-anchor': n.anchor, style: 'font-weight:700;fill:' + n.c}, n.lab);
+  });
+  el.replaceChildren(svg);
+});
+window.addEventListener('beforeprint', function () { document.querySelectorAll('.va-more').forEach((d) => { d.open = true; }); });
+
+
+
+
+dash.draw('dotPeople', function (el) {
+  const d = dash.data('voices');
+  if (PE.fail(el, d.status)) return;
+  const on = (v) => v === true || v === 'TRUE';
+  const rows = (d.data || []).filter((r) => r.ID);
+  el.replaceChildren();
+  const grid = document.createElement('div'); grid.className = 'pe-dotgrid'; grid.setAttribute('role', 'img');
+  const nPain = rows.filter((r) => on(r['Pain main burden'])).length, nShr = rows.filter((r) => on(r['Muscle wasting'])).length;
+  grid.setAttribute('aria-label', rows.length + ' patients: ' + nPain + ' say pain is their main problem, ' + nShr + ' mention their muscle shrinking.');
+  const tip = document.createElement('div'); tip.className = 'pe-dottip';
+  rows.forEach((r) => {
+    const dot = document.createElement('div'); dot.className = 'pe-dot';
+    dot.style.background = on(r['Muscle wasting']) ? 'var(--nr-head)' : on(r['Pain main burden']) ? dash.colors[1] : 'var(--cds-chart-muted)';
+    const text = r.ID + ': ' + (r['Main burden'] || 'main problem not described');
+    dot.onpointerenter = () => { const a = dot.getBoundingClientRect(), b = el.getBoundingClientRect(); tip.textContent = text; tip.style.left = Math.max(0, a.left - b.left - 20) + 'px'; tip.style.top = (a.bottom - b.top + 6) + 'px'; tip.classList.add('on'); };
+    dot.onpointerleave = () => tip.classList.remove('on');
+    grid.appendChild(dot);
+  });
+  const key = document.createElement('div'); key.className = 'pe-dotkey';
+  const item = (color, theme, words) => {
+    const s = document.createElement('span'); const i = document.createElement('i'); i.style.background = color;
+    const b = document.createElement('b'); b.dataset.source = 'voice_themes'; b.dataset.field = 'people';
+    const th = dash.data('voice_themes'); const idx = th.status === 'ok' ? th.data.findIndex((x) => x.theme === theme) : -1;
+    b.dataset.row = String(Math.max(0, idx)); b.textContent = idx >= 0 ? PE.num(th.data[idx].people) : '—';
+    s.append(i, b, ' ' + words); key.appendChild(s);
+  };
+  item(dash.colors[1], 'Pain is their main problem', 'say pain is their main problem');
+  item('var(--nr-head)', 'Mentioned their muscle shrinking', 'mention their muscle shrinking');
+  const other = document.createElement('span'); const oi = document.createElement('i'); oi.style.background = 'var(--cds-chart-muted)'; other.append(oi, 'everyone else'); key.appendChild(other);
+  el.append(grid, key, tip);
+});
+
+PE.pieColors = (label, i) => (/^Not (clear|stated)$/.test(label) ? 'var(--cds-chart-muted)' : (dash.colors.concat(['#3d8b7a', '#7a5fb0']))[i % 7]);
+PE.pie = function (el, src, labelKey, valueKey) {
+  const d = dash.data(src);
+  if (PE.fail(el, d.status)) return;
+  const rows = (d.data || []).filter((r) => Number(r[valueKey]) > 0);
+  const total = d3.sum(rows, (r) => Number(r[valueKey]));
+  el.replaceChildren();
+  const wrap = document.createElement('div'); wrap.className = 'pe-pie';
+  const size = 180, r = size / 2, NS = 'http://www.w3.org/2000/svg';
+  const svg = document.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 ' + size + ' ' + size); svg.setAttribute('role', 'img');
+  svg.setAttribute('aria-label', rows.map((x) => x[labelKey] + ' ' + x[valueKey]).join(', '));
+  const arcs = d3.pie().sort(null).value((x) => Number(x[valueKey]))(rows);
+  const arc = d3.arc().innerRadius(r * 0.55).outerRadius(r - 2);
+  const tip = document.createElement('div'); tip.className = 'pe-dottip';
+  let ci = 0; const colorOf = new Map();
+  rows.forEach((x) => { const c = /^Not (clear|stated)$/.test(x[labelKey]) ? PE.pieColors(x[labelKey], 0) : PE.pieColors('', ci++); colorOf.set(x[labelKey], c); });
+  arcs.forEach((a) => {
+    const p = document.createElementNS(NS, 'path'); p.setAttribute('d', arc(a)); p.setAttribute('transform', 'translate(' + r + ',' + r + ')');
+    p.setAttribute('style', 'fill:' + colorOf.get(a.data[labelKey]) + ';stroke:var(--nr-card,#fff);stroke-width:1.5');
+    p.onpointerenter = (e) => { const b = el.getBoundingClientRect(); tip.textContent = a.data[labelKey] + ': ' + a.data[valueKey] + ' (' + PE.pct(a.data[valueKey] / total) + ')'; tip.style.left = Math.max(0, e.clientX - b.left + 8) + 'px'; tip.style.top = (e.clientY - b.top + 8) + 'px'; tip.classList.add('on'); };
+    p.onpointerleave = () => tip.classList.remove('on');
+    svg.appendChild(p);
+  });
+  const mid = document.createElementNS(NS, 'text'); mid.setAttribute('x', r); mid.setAttribute('y', r + 6); mid.setAttribute('text-anchor', 'middle');
+  mid.setAttribute('style', 'font:400 22px Roboto,Arial,sans-serif;fill:var(--nr-head)'); mid.textContent = PE.num(total); svg.appendChild(mid);
+  const key = document.createElement('ul'); key.className = 'pe-piekey';
+  rows.forEach((x) => {
+    const li = document.createElement('li'); const sw = document.createElement('i'); sw.style.background = colorOf.get(x[labelKey]);
+    const lab = document.createElement('span'); lab.textContent = x[labelKey];
+    const v = document.createElement('b'); v.dataset.source = src; v.dataset.field = valueKey; v.dataset.row = String((d.data || []).indexOf(x)); v.textContent = PE.num(x[valueKey]);
+    const pc = document.createElement('em'); pc.textContent = PE.pct(Number(x[valueKey]) / total);
+    li.append(sw, lab, v, pc); key.appendChild(li);
+  });
+  wrap.append(svg, key); el.append(wrap, tip);
+};
+dash.draw('pieFiber', (el) => PE.pie(el, 'case_fiber', 'type', 'rows'));
+dash.draw('pieInjury', (el) => PE.pie(el, 'case_injury', 'type', 'rows'));
+dash.draw('pieProblem', (el) => PE.pie(el, 'case_problem', 'type', 'rows'));
+dash.draw('pieCaseCat', (el) => PE.pie(el, 'case_cat', 'category', 'rows'));
+dash.draw('pieCause', (el) => PE.pie(el, 'paper_cat', 'category', 'cases'));
+
+PE.stack = function (el, src, keys, opt){
+  const d = dash.data(src);
+  if (PE.fail(el, d.status)) return;
+  const rows = d.data || [], share = !!opt.share, max = share ? 1 : Math.max(1, ...rows.map((r) => r.n));
+  el.replaceChildren();
+  const tip = document.createElement('div'); tip.className = 'pe-dottip';
+  rows.forEach((r, ri) => {
+    const row = document.createElement('div'); row.className = 'pe-srow';
+    const lab = document.createElement('div'); lab.className = 'pe-slab'; lab.textContent = r.label;
+    const track = document.createElement('div'); track.className = 'pe-strack';
+    const bar = document.createElement('div'); bar.className = 'pe-sbar'; bar.style.width = (share ? 100 : r.n / max * 100) + '%';
+    keys.forEach(([k, name, color]) => {
+      const v = Number(r[k]) || 0; if (!v) return;
+      const seg = document.createElement('span'); seg.className = 'pe-sseg'; seg.style.flex = String(v); seg.style.background = color;
+      const pct = PE.pct(v / r.n);
+      if (v / r.n >= (share ? 0.12 : 0.18) && (share || r.n / max > 0.25)){ const t = document.createElement('b'); if (!share){ t.dataset.source = src; t.dataset.field = k; t.dataset.row = String(ri); } t.textContent = share ? pct : PE.num(v); seg.appendChild(t); }
+      seg.onpointerenter = (e) => { const b = el.getBoundingClientRect(); tip.textContent = r.label + ' · ' + name + ': ' + v + ' of ' + r.n + ' (' + pct + ')'; tip.style.left = Math.max(0, e.clientX - b.left + 8) + 'px'; tip.style.top = (e.clientY - b.top + 10) + 'px'; tip.classList.add('on'); };
+      seg.onpointerleave = () => tip.classList.remove('on');
+      bar.appendChild(seg);
+    });
+    const n = document.createElement('span'); n.className = 'pe-sn'; n.dataset.source = src; n.dataset.field = 'n'; n.dataset.row = String(ri); n.textContent = 'n=' + r.n;
+    track.append(bar, n); row.append(lab, track); el.appendChild(row);
+  });
+  el.appendChild(tip);
+};
+const OUTC = [['full', 'Full recovery', 'var(--nr-navy,#2a3990)'], ['good', 'Good', '#7e91c9'], ['partial', 'Partial', '#bf9000'], ['none', 'No recovery', 'var(--nr-rasp,#d23369)'], ['ns', 'Not stated', 'var(--cds-chart-muted)']];
+dash.draw('stackTx', (el) => PE.stack(el, 'case_tx_outcome', OUTC, {}));
+dash.draw('stackSupport', (el) => PE.stack(el, 'case_support', OUTC, {}));
+dash.draw('stackBulk', (el) => PE.stack(el, 'bulk_tx_outcome', [['full', 'Full', 'var(--nr-navy,#2a3990)'], ['good', 'Partial or good', '#7e91c9'], ['none', 'Poor or lasting problems', 'var(--nr-rasp,#d23369)']], {share: true}));
+dash.draw('pieOutcome', (el) => PE.pie(el, 'case_outcome', 'type', 'rows'));
+dash.draw('pieMeasure', (el) => PE.pie(el, 'case_measure', 'type', 'rows'));
+dash.draw('oRows', (el) => PE.stat(el, 'case_outcome_stats', 'rows', PE.num));
+dash.draw('oStated', (el) => PE.stat(el, 'case_outcome_stats', 'stated', PE.num));
+dash.draw('oGood', (el) => PE.stat(el, 'case_outcome_stats', 'good_share', PE.pct));
+dash.draw('oStim', (el) => PE.stat(el, 'case_outcome_stats', 'stim', PE.num));
+dash.draw('oPt', (el) => PE.stat(el, 'case_outcome_stats', 'pt', PE.num));
+
+})();</script>
+
+</div>
+<footer class="site-foot">Data: PubMed (2010–2026), Mayo Clinic Connect posts and hand-checked case reports, coded by keyword rules and by hand. Animal results may not apply to people. Snapshot from December 2026.</footer>
+</body></html>
